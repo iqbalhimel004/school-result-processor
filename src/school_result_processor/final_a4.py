@@ -138,6 +138,10 @@ class FinalA4Design:
             raise LayoutError('No students')
         self.class_name = str(students[0]['class']).strip().title()
         self.section = str(students[0]['section']).strip().title()
+        self.medium = str(students[0].get('medium') or '').strip()
+        self.shift = str(students[0].get('shift') or '').strip()
+        if not self.medium or not self.shift:
+            raise LayoutError('Source Result Cards must provide Medium and Shift')
         if self.class_name not in ('Six', 'Seven', 'Eight'):
             raise LayoutError('This final print design supports Class 6-8 only')
         self.year, self.footer = str(exam_year), str(footer)
@@ -162,6 +166,8 @@ class FinalA4Design:
         for index, s in enumerate(students, 1):
             if (s['class'].strip().title(), s['section'].strip().title()) != (self.class_name,self.section):
                 raise LayoutError('Multiple sections/classes in one document')
+            if (str(s.get('medium','')).strip(),str(s.get('shift','')).strip()) != (self.medium,self.shift):
+                raise LayoutError('Mixed or missing Medium/Shift across Result Cards')
             if s['id'] in ids or s['roll'] in rolls:
                 raise LayoutError('Duplicate student ID or Roll')
             ids.add(s['id']); rolls.add(s['roll'])
@@ -229,7 +235,7 @@ class FinalA4Design:
         self.line(c,35,h-96,w-35,h-96,0.95,color=INK)
         self.text(c,w/2,h-120,f'FINAL EXAMINATION {self.year}',12.6,True,'center')
         self.text(c,w/2,h-141,f'INDIVIDUAL PROGRESS REPORT  |  CLASS {self.class_name.upper()}  |  {self.section.upper()}',8.8,True,'center',maxw=w-78)
-        self.text(c,w/2,h-157,'Bangla Medium  |  Day Shift  |  Kishoreganj',8.4,align='center')
+        self.text(c,w/2,h-157,f'{self.medium}  |  {self.shift} Shift  |  Kishoreganj',8.4,align='center')
 
     def card(self,c,s):
         w,h=A4

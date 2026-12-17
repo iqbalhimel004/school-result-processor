@@ -48,6 +48,7 @@ def _student(roll=1,fail=None):
     fails=sum(g['grade']=='F' for g in groups)
     return {'class':'Seven','section':'Lotus','id':f'SYN-ID-{roll}',
             'name':f'Synthetic Learner {roll}','roll':roll,'section_merit':roll,
+            'medium':'Bangla Medium','shift':'Day',
             'corrected_total':sum((s['total'] for s in subjects),D(0)),
             'gpa':D(0 if fails else 3),'grade':f'F{fails}' if fails else 'B',
             'pass':fails==0,'fail_count':fails,'subjects':subjects,'groups':groups}
@@ -72,6 +73,7 @@ def test_synthetic_final_layout_all_cells_and_comments(tmp_path):
     assert info['comment_counts']=={'PASS':1,'FAILED (PROMOTED)':2}
     with fitz.open(cards) as doc:
         assert len(doc)==3
+        assert 'Bangla Medium  |  Day Shift  |  Kishoreganj' in doc[0].get_text()
         assert all(abs(p.rect.width-A4[0])<1 for p in doc)
         names=[list(p.widgets())[0].field_name for p in doc]
         assert len(set(names))==3
@@ -96,3 +98,15 @@ def test_without_approved_short_labels_blocks(tmp_path):
 def test_comment_promotion_policy():
     assert [comment(i) for i in range(5)]==['PASS','FAILED (PROMOTED)',
          'FAILED (SPECIALLY PROMOTED)','FAILED','FAILED']
+
+
+def test_mixed_section_shift_is_rejected(tmp_path):
+    pdf,sig=_assets(tmp_path)
+    from reportlab import __file__ as reportlab_path
+    root=Path(reportlab_path).parent/'fonts'
+    data=[_student(1),_student(2)]
+    data[1]['shift']='Morning'
+    import pytest
+    with pytest.raises(LayoutError, match='Mixed or missing Medium/Shift'):
+        FinalA4Design(data,pdf,sig,root/'Vera.ttf',root/'VeraBd.ttf',
+                      short_labels=['BN1','BN2','EN1','EN2','Math','Sci','BGS','Rel','Home'])

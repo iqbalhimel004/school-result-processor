@@ -54,6 +54,7 @@ def recalculate(students: list[dict]) -> tuple[list[dict], list[dict]]:
         processed.append({
             'id': student['id'], 'roll': student['roll'], 'name': student['name'],
             'section': student['section'], 'class': student['class'],
+            'medium': student.get('medium'), 'shift': student.get('shift'),
             'source_page': student['source_page'],
             'original_total': original_total, 'corrected_total': corrected_total,
             'gpa': gpa, 'grade': f'F{fail_count}' if fail_count else overall_letter(gpa), 'fail_count': fail_count,
