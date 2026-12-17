@@ -18,12 +18,23 @@ def correct_component(value: str | int | float | Decimal | None) -> Decimal | No
     """Ceil fractional scores then apply ONLY specified promotions.
 
     Examples: 29.20->33, 37.8->40, 88.6->89, 89->89, 99->99.
-    0 is unchanged; blank/N/A are preserved as None. Floats are stringified
-    before Decimal construction to avoid IEEE rounding artifacts.
+    0 is unchanged; explicit N/A or None is non-applicable. Blank,
+    boolean and non-numeric values are invalid, never silently treated as N/A.
+    Floats are stringified before Decimal conversion to avoid IEEE artifacts.
     """
-    if value is None or str(value).strip().upper() in {'', 'N/A', 'NA', 'NONE'}:
+    if value is None:
         return None
-    v = D(str(value))
+    if isinstance(value, bool):
+        raise PolicyError(f"Boolean is not a mark: {value!r}")
+    raw = str(value).strip()
+    if not raw:
+        raise PolicyError("Blank mark is not N/A; inspect the original source")
+    if raw.upper() in {'N/A', 'NA', 'NONE'}:
+        return None
+    try:
+        v = D(raw)
+    except (ArithmeticError, ValueError) as exc:
+        raise PolicyError(f"Unparseable mark: {value!r}") from exc
     if not v.is_finite() or v < 0:
         raise PolicyError(f"Invalid mark: {value!r}")
     ceil = int(v.to_integral_value(rounding=ROUND_CEILING))
