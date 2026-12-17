@@ -105,7 +105,8 @@ def test_edited_comment_lock_flag_is_detected(tmp_path):
     engine.cards(cards);engine.merit(merit)
     assert engine.verify(cards,merit)['students']==1
     with fitz.open(cards) as doc:
-        widget=next(doc[0].widgets())
+        page=doc[0]  # keep the owning page alive while mutating its widget
+        widget=next(page.widgets())
         widget.field_flags|=1
         widget.update()
         doc.saveIncr()
