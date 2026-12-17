@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "school-result-processor"
-version = "0.4.0"
+version = "0.4.2"
 description = "Verified mark correction and audit preview for Bangladesh school results"
 requires-python = ">=3.10"
 dependencies = ["PyMuPDF>=1.23,<2", "reportlab>=4,<5", "Pillow>=9,<14"]
@@ -17,3 +17,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+school_result_processor = ["assets/*.png"]
