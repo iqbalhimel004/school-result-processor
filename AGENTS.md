@@ -46,7 +46,7 @@ No `--signature` needed; approved signature ships in `src/school_result_processo
 
 ## Evidence and testing
 
-- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Current post-PR #10 (`d649df4`) baseline: **81 tests passed** (up from 63 at historical v0.4.2 baseline `26b7c63`); rerun locally on any change without relying on paid Actions minutes.
+- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Current post-PR #10 (`d649df4`) baseline: **81 tests passed** (up from 63 at historical v0.4.2 baseline `26b7c63`); rerun locally on any change without relying on paid Actions minutes. See [docs/ZERO_COST_LOCAL_WORKFLOW.md](docs/ZERO_COST_LOCAL_WORKFLOW.md).
 - The source two-PDF and full final-PDF regression was proven for **Class Eight/Shapla** (84 students, 10 papers, 800 possible marks; original pass/fail 37/47, corrected 40/44). A previous external audit caught two exact-tie misorderings; final rank logic corrected.
 - Final verified Shapla 84-page PDF + 4-page merit checks (post-PR #10 `verify()`): **9,240** card body cells (all 11 columns including Subject Name) + **756** card total-row cells + **1,344** merit row cells = **11,340 PDF table cell checks**, plus summary tiles, combined language summaries, grading scale, genuine signature RGBA pixel+alpha mask, writable comment widgets, and **156** bold+underlined failed-group paper score checks. These counts are for that validated dataset, NOT for any future class.
 - No claim of 100% support for arbitrary scans, unknown original PDF geometry, new school branding, Class 6/7 untested real profiles, or future Class Nine. Fail clearly and develop a verified adapter rather than inventing data.

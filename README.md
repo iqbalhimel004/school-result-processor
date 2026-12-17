@@ -28,7 +28,7 @@ Independent Antigravity re-audit of PR #10 **PASSED for genuine Class Eight/Shap
 
 ## Quick start on Windows
 
-Install Python 3.10 or newer and Lato Regular/Bold fonts on the PC. In PowerShell in the repository:
+Install Python 3.10 or newer and Lato Regular/Bold fonts on the PC (see [docs/ZERO_COST_LOCAL_WORKFLOW.md](docs/ZERO_COST_LOCAL_WORKFLOW.md) for zero-cost local verification and Actions settings). In PowerShell in the repository:
 
 ~~~powershell
 py -m pip install -e ".[test]"

@@ -1,20 +1,55 @@
 name: Unit tests (synthetic data only)
+
 on:
+  workflow_dispatch:
+    inputs:
+      run_full_matrix:
+        description: 'Run full Python 3.11 + 3.12 matrix'
+        required: false
+        type: boolean
+        default: true
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - '.github/workflows/ci.yml'
   pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - '.github/workflows/ci.yml'
+
+# Cancel obsolete in-progress PR runs when newer commits supersede them.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
+    # Zero-cost guard while monthly free GitHub-hosted Actions minutes are exhausted:
+    # - Leave repo variable ENABLE_HOSTED_CI unset to skip automatic hosted runs cleanly (0 minutes).
+    # - Set repo variable ENABLE_HOSTED_CI=true (Settings -> Secrets and variables -> Actions -> Variables)
+    #   when monthly minutes reset to re-enable automatic hosted runs on code/test changes.
+    # - Use manual workflow_dispatch whenever an explicit hosted run is wanted.
+    # - Note: do not require this conditionally skipped job in branch protection while ENABLE_HOSTED_CI is unset.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_HOSTED_CI == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: true
       matrix:
-        python-version: ['3.11', '3.12']
+        python-version: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_full_matrix != false)) && fromJSON('["3.11", "3.12"]') || fromJSON('["3.12"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+          cache-dependency-path: pyproject.toml
       - name: Install
         run: python -m pip install -e ".[test]"
       - name: Run deterministic tests
