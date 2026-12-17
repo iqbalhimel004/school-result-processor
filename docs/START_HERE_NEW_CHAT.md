@@ -1,7 +1,7 @@
 # START HERE — Complete Handoff for New Chat / AI / IDE
 
 **Repo:** iqbalhimel004/school-result-processor (private).
-**Current working baseline:** v0.4.2, Class Six–Eight, Shapla-approved final A4 design.
+**Current working baseline:** v0.4.2, Class Six–Eight academic engine and independently verified genuine Class Eight/Shapla A4 finalization on PR #10; Class Six/Seven original PDF vector-outline extraction is not yet implemented or verified. See [PR #10 independent acceptance](PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md).
 **User language:** Bengali. Explain results in Bengali; code and file paths may be English.
 **Purpose:** A new ChatGPT, Gemini/Antigravity, Codex, IDE or developer should read this repo and act on two uploaded ORIGINAL school PDFs without asking the user to restate the prior conversation.
 
