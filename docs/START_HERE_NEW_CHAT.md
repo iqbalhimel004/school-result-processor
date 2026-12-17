@@ -8,14 +8,14 @@
 ## Read in order
 
 1. Root AGENTS.md (mandatory agent policies).
-2. **docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md** (latest user decision, actual available Drive originals, precise fast execution, QA and exceptions).
+3. **docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md** (latest user decision, actual available Drive originals, precise fast execution, QA and exceptions).
 2. docs/RESULT_RULES_6_TO_8.md (binding calculations and academic policy).
-3. docs/FINAL_A4_DESIGN_SPEC.md (pixel/print design contract).
-4. docs/RUNBOOK_AND_ACCEPTANCE_BN.md (operating, QA and error procedures).
-5. docs/PROJECT_HISTORY_AND_DECISIONS.md (how and why decisions changed).
-6. docs/CLASS9_FUTURE_REQUIREMENTS.md (future-only, not implemented).
-7. docs/EDUSITEBD_FUTURE_INTEGRATION.md (future website strategy).
-8. README, SECURITY.md, src/ and tests/.
+4. docs/FINAL_A4_DESIGN_SPEC.md (pixel/print design contract).
+5. docs/RUNBOOK_AND_ACCEPTANCE_BN.md (operating, QA and error procedures).
+6. docs/PROJECT_HISTORY_AND_DECISIONS.md (how and why decisions changed).
+7. docs/CLASS9_FUTURE_REQUIREMENTS.md (future-only, not implemented).
+8. docs/EDUSITEBD_FUTURE_INTEGRATION.md (future website strategy).
+9. README, SECURITY.md, src/ and tests/.
 
 ## Standard CLI workflow (historical/default; NOT the current 9-section A4 fast-track route)
 
