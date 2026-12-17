@@ -1,0 +1,7 @@
+{
+  "sections": [
+    {"class": "Eight", "section": "Shapla", "cards": "PRIVATE_PATH_TO_ORIGINAL_CARDS.pdf"}
+  ],
+  "expected_sections": {
+  }
+}
