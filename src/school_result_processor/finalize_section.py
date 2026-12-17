@@ -6,9 +6,9 @@ import json
 import os
 import tempfile
 from collections import Counter
+from pathlib import Path
 
 BUNDLED_SIGNATURE = Path(__file__).resolve().parent / 'assets' / 'headteacher_signature.png'
-from pathlib import Path
 
 from .component_caps import load_profile, verify_component_caps
 from .extract_cards import extract_pdf
