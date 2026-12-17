@@ -2,9 +2,9 @@
 
 **Purpose:** This root file is the persistent handoff for a new ChatGPT conversation, Gemini/Antigravity, Codex, GitHub Copilot, and any developer. Always read this file FIRST. The user should not have to repeat decisions from the earlier 2026 result-processing conversation.
 
-## December 17, 2026 independent FAIL audit (MANDATORY)
+## December 17, 2026 independent audit — resolved for Shapla, not Class 6/7
 
-Read [docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md) before claiming readiness. Main SHA 26b7c63 failed real Shapla extraction; remediation PR must pass full real-source and mutation re-audit. Passing CI alone is NOT sufficient.
+Read the [independent PR #10 acceptance](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md) and [historical failing baseline](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). Class Eight/Shapla's full two-source processing and 24/24 mutations passed external re-audit on exact PR head SHA 390a664; PR #10 was merged. This does NOT establish real Class Six/Seven support. The main post-merge Actions runner-startup failure requires separate follow-up; do not claim main CI green until it actually is.
 
 ## Mandatory read order
 
