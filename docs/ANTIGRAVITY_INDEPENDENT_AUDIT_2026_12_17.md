@@ -1,4 +1,6 @@
-# Independent Antigravity Neon Audit — December 17, 2026 — Remediation Handoff
+# Independent Antigravity Neon Audit — December 17, 2026 — Historical Failing Baseline
+
+**RESOLUTION UPDATE:** This file documents the historic failed main commit 26b7c63 and why fixes were required. The follow-up independent delta audit PASSED F-01 through F-13 for Shapla on PR #10 SHA 390a664, with 24/24 controlled mutations rejected; PR #10 was squash-merged as d649df4. Read [PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md](PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md) for exact scope and remaining Class Six/Seven/source-layout limitations. The old "do not merge" instructions below are preserved as HISTORICAL acceptance gates, not current PR status.
 
 ## Historical audited baseline
 
