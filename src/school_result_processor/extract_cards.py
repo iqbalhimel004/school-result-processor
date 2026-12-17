@@ -45,7 +45,7 @@ def extract_page(page, page_number: int) -> dict:
     words = page.get_text('words')
     if not words or page.rect.width < 780 or page.rect.width > 810:
         raise PolicyError(f'Page {page_number}: not the expected native-text landscape card')
-    meta = {k.lower(): _metadata(words, k) for k in ('ID', 'Name', 'Class', 'Section', 'Roll')}
+    meta = {k.lower(): _metadata(words, k) for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
     try:
         meta['roll'] = int(meta['roll'])
     except ValueError as e:
@@ -95,7 +95,7 @@ def extract_page(page, page_number: int) -> dict:
     if original_grand != sum((r['original_total'] for r in subjects), D('0')):
         raise PolicyError(f'Page {page_number}: printed Grand Total does not equal subject sums')
     return {'id': meta['id'], 'name': meta['name'], 'roll': meta['roll'],
-            'class': meta['class'], 'section': meta['section'], 'source_page': page_number,
+            'class': meta['class'], 'section': meta['section'], 'medium': meta['medium'], 'shift': meta['shift'], 'source_page': page_number,
             'source_gpa': original_gpa, 'source_grand_total': original_grand,
             'subjects': subjects}
 
