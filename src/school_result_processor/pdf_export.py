@@ -65,11 +65,21 @@ def _table_style(fontsize=8, header_height=20, row_height=18):
 def export_merit_pdf(path: Path, results: list[dict], class_name: str, section: str) -> None:
     """A4 landscape merit list with all ten paper totals and exact GPA order."""
     c = canvas.Canvas(str(path), pagesize=(PAGE_W, PAGE_H), pageCompression=1)
-    names = ['Bangla 1', 'Bangla 2', 'English 1', 'English 2', 'Math',
-             'Science', 'BGS', 'Religion', 'ICT', 'Home Sci.']
-    titles = ['Merit', 'Roll', 'Student name', *names, 'Total', 'GPA', 'Grade', 'C.Merit']
-    widths = [30, 29, 159, *([39] * 10), 47, 35, 37, 43]
-    assert sum(widths) <= PAGE_W - 2 * MARGIN
+    if not results:
+        raise PolicyError('Cannot create empty merit list')
+    subjects = [s['subject'] for s in results[0]['subjects']]
+    if any([s['subject'] for s in r['subjects']] != subjects for r in results):
+        raise PolicyError('Inconsistent subject order within one section')
+    if len(subjects) > 14:
+        raise PolicyError('Too many subject columns for readable A4 preview')
+    titles = ['Merit', 'Roll', 'Student name', *[x[:10] for x in subjects],
+              'Total', 'GPA', 'Grade', 'C.Merit']
+    fixed = [30, 29, 145]
+    tail = [45, 35, 36, 42]
+    remaining = PAGE_W - 2 * MARGIN - sum(fixed + tail)
+    widths = fixed + [remaining / len(subjects)] * len(subjects) + tail
+    if remaining / len(subjects) < 29:
+        raise PolicyError('Subject columns too narrow for readable A4 preview')
     per_page = 26
     for start in range(0, len(results), per_page):
         _header(c, f'Final Examination 2026 - Merit List',
@@ -82,8 +92,6 @@ def export_merit_pdf(path: Path, results: list[dict], class_name: str, section: 
         rows = [titles]
         for r in results[start:start + per_page]:
             subjects = r['subjects']
-            if len(subjects) != 10:
-                raise PolicyError(f"Unexpected subject count for roll {r['roll']}")
             rows.append([
                 str(r['section_merit']), str(r['roll']), r['name'],
                 *[_fmt(s['total']) for s in subjects],
@@ -134,19 +142,21 @@ def export_cards_pdf(path: Path, results: list[dict], class_name: str, section: 
                    _fmt(s['full_mark']), *[_fmt(s['components'].get(k)) for k in ('cq','mcq','practical','assessment')],
                    _fmt(s['total']), g['grade'], _fmt(g['gp'])]
             rows.append(row)
-        t = Table(rows, colWidths=widths, rowHeights=[25] + [23] * 10)
+        row_height = 22 if len(r['subjects']) <= 11 else 19
+        t = Table(rows, colWidths=widths, rowHeights=[25] + [row_height] * len(r['subjects']))
         styles = _table_style(fontsize=8)
         styles.add('ALIGN', (1, 1), (1, -1), 'LEFT')
         styles.add('LEFTPADDING', (1, 1), (1, -1), 5)
         t.setStyle(styles)
         width, height = t.wrapOn(c, PAGE_W, PAGE_H)
-        if height > 300:
+        if height > 305:
             raise PolicyError(f"Result card row layout overflow for roll {r['roll']}")
         t.drawOn(c, (PAGE_W - width) / 2, PAGE_H - 153 - height)
         y = PAGE_H - 164 - height
         c.setFont('Helvetica-Bold', 11)
         c.setFillColor(DARK)
-        c.drawString(MARGIN, y, f"Grand Total: {_fmt(r['corrected_total'])} / 800")
+        max_total = sum((s['full_mark'] for s in r['subjects']), Decimal('0'))
+        c.drawString(MARGIN, y, f"Grand Total: {_fmt(r['corrected_total'])} / {_fmt(max_total)}")
         c.drawString(320, y, f"GPA: {r['gpa']:.2f}")
         c.drawString(425, y, f"Grade: {r['grade']}")
         c.drawRightString(PAGE_W - MARGIN, y,
@@ -167,7 +177,7 @@ def verify_generated_pdfs(merit: Path, cards: Path, results: list[dict]) -> None
         for i, r in enumerate(results):
             page_text = doc[i].get_text()
             required = [r['name'], f"Student ID: {r['id']}",
-                        f"Grand Total: {_fmt(r['corrected_total'])} / 800",
+                        f"Grand Total: {_fmt(r['corrected_total'])} / {_fmt(sum((s['full_mark'] for s in r['subjects']), Decimal('0')))}",
                         f"GPA: {r['gpa']:.2f}", f"Grade: {r['grade']}"]
             for field in required:
                 if field not in page_text:
