@@ -24,7 +24,10 @@ def synthetic_student(student_id, name, section, roll=1):
         score = D(maximum) / 2
         subject_rows.append({
             'subject_index': idx, 'subject': subject, 'full_mark': D(maximum),
-            'cq': score, 'mcq': None, 'practical': None, 'assessment': None,
+            'cq': (D('15') if subject == 'Information and Communications Technology' else (None if subject == 'Home Science' else score)),
+            'mcq': None,
+            'practical': (D('10') if subject == 'Information and Communications Technology' else (score if subject == 'Home Science' else None)),
+            'assessment': None,
             'original_total': score,
         })
     return {
@@ -105,3 +108,14 @@ def test_arithmetic_audit_detects_mutated_result():
     processed[0]['subjects'][0]['total'] += D(1)
     with pytest.raises(AuditMismatch, match='Subject total'):
         audit_arithmetic(source, processed)
+
+
+def test_component_max_guard_blocks_overcap():
+    from school_result_processor.pipeline import recalculate
+    from school_result_processor.component_caps import verify_component_caps
+    source = [synthetic_student('SYN004', 'Synthetic Fourth', 'One')]
+    processed, _ = recalculate(source)
+    assert verify_component_caps(source, processed) > 0
+    processed[0]['subjects'][8]['components']['cq'] = D('21')
+    with pytest.raises(PolicyError, match='Component exceeds cap'):
+        verify_component_caps(source, processed)
