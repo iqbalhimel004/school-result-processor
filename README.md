@@ -4,6 +4,20 @@ A private, offline, deterministic Python system for correcting examination resul
 
 **Version 0.4.2 - Exact Shapla design contract:** [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md).
 
+## START HERE: New Chat, Gemini, Antigravity, Codex, IDE
+
+Read **[AGENTS.md](AGENTS.md)** first, then the [complete new-chat handoff](docs/START_HERE_NEW_CHAT.md). All durable requirements from the original school-result conversation are documented in:
+
+- [Class 6–8 correction, grade/GPA, promotion-comment, Merit policy](docs/RESULT_RULES_6_TO_8.md)
+- [Exact approved black-and-white A4 PDF design](docs/FINAL_A4_DESIGN_SPEC.md)
+- [Bengali operating and verification runbook](docs/RUNBOOK_AND_ACCEPTANCE_BN.md)
+- [Full project history, decisions, mistakes and PR links](docs/PROJECT_HISTORY_AND_DECISIONS.md)
+- [Future-only Class Nine separate CQ/MCQ/Practical passing](docs/CLASS9_FUTURE_REQUIREMENTS.md)
+- [Future edusitebd.tech website integration plan](docs/EDUSITEBD_FUTURE_INTEGRATION.md)
+
+**New-chat use:** Upload the TWO ORIGINAL PDFs; ask the AI to read AGENTS.md and produce final A4 results. The Head Teacher signature is auto-bundled. For a design change, specify the PDF part to modify; if requesting a sample, the AI must show ONE Result Card first. Class Nine and edusitebd.tech integration are documented future work, not presently completed.
+
+
 ## Do not commit student information
 
 Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The authorized Head Teacher signature supplied by the school is **permanently bundled as one verified PNG asset in this private GitHub repository** so it is automatically inserted on every Result Card; no repeated signature file is required. See [SECURITY.md](SECURITY.md).
