@@ -12,7 +12,7 @@ BUNDLED_SIGNATURE = Path(__file__).resolve().parent / 'assets' / 'headteacher_si
 
 from .component_caps import load_profile, verify_component_caps
 from .extract_cards import extract_pdf
-from .independent_audit import audit_arithmetic
+from .independent_audit import audit_arithmetic, AuditMismatch
 from .pipeline import recalculate, write_csv
 from .rules import Grade, PolicyError, calculate_gpa, class_6_8_groups
 from .source_merit import verify_original_merit
@@ -30,7 +30,7 @@ def _fonts(regular: Path | None, bold: Path | None) -> tuple[Path,Path]:
 
 def finalize(cards: Path, merit: Path, signature: Path | None, output: Path,
              profile: Path | None=None, regular_font: Path | None=None,
-             bold_font: Path | None=None, exam_year: str='2026') -> dict:
+             bold_font: Path | None=None, exam_year: str | None=None) -> dict:
     """Validate BOTH originals and calculation, stage outputs atomically, verify all PDF cells."""
     if not cards.is_file() or not merit.is_file():
         raise PolicyError('Both original Result Card and Merit List PDFs are mandatory')
@@ -48,6 +48,13 @@ def finalize(cards: Path, merit: Path, signature: Path | None, output: Path,
     sections={s['section'].strip().lower() for s in original}
     if len(class_names)!=1 or not class_names.issubset({'six','seven','eight'}) or len(sections)!=1:
         raise PolicyError(f'This processor handles one Class 6-8 section at a time: {class_names}, {sections}')
+    source_years={str(s.get('exam_year') or '') for s in original}
+    if len(source_years) != 1 or not next(iter(source_years)):
+        raise PolicyError(f'Original result cards have missing/inconsistent exam years: {source_years}')
+    source_year=next(iter(source_years))
+    if exam_year is not None and str(exam_year) != source_year:
+        raise PolicyError(f'Exam year mismatch: original PDFs={source_year}, requested={exam_year}')
+    exam_year=source_year
     cross_check=verify_original_merit(merit,original)
     for student in original:
         groups=class_6_8_groups([{'subject':s['subject'],'full_mark':s['full_mark'],'total':s['original_total']}
@@ -84,7 +91,7 @@ def finalize(cards: Path, merit: Path, signature: Path | None, output: Path,
             'student_id','roll','student_name','subject','component','original_mark',
             'corrected_mark','original_subject_total','corrected_subject_total','full_marks','source_page'],components)
         info={'status':'COMPLETE_SECTION_FINAL_A4', 'class':processed[0]['class'],
-              'section':processed[0]['section'],'students':len(processed),
+              'section':processed[0]['section'],'exam_year':exam_year,'students':len(processed),
               'pass':sum(s['pass'] for s in processed),'fail':sum(not s['pass'] for s in processed),
               'comment_counts':dict(Counter(('PASS' if s['fail_count']==0 else 'FAILED (PROMOTED)' if s['fail_count']==1 else 'FAILED (SPECIALLY PROMOTED)' if s['fail_count']==2 else 'FAILED') for s in processed)),
               'source_merit_audit':cross_check,'component_caps_checked':caps_checked,
@@ -105,13 +112,13 @@ def main() -> int:
     parser.add_argument('--profile',type=Path,help='Reviewed component cap and subject profile JSON')
     parser.add_argument('--font-regular',type=Path)
     parser.add_argument('--font-bold',type=Path)
-    parser.add_argument('--year',default='2026')
+    parser.add_argument('--year',default=None,help='Optional override check; must equal source exam year')
     args=parser.parse_args()
     sign=args.signature
     try:
         print(json.dumps(finalize(args.cards,args.merit,sign,args.output,args.profile,
                                   args.font_regular,args.font_bold,args.year),ensure_ascii=False,indent=2))
-    except (PolicyError,LayoutError,OSError,ValueError,KeyError) as exc:
+    except (PolicyError,LayoutError,AuditMismatch,OSError,ValueError,KeyError) as exc:
         print(f'BLOCKED: {exc}')
         return 2
     return 0
