@@ -374,3 +374,118 @@ class FinalA4Design:
         n=self.count
         if n==10:
             widths=[33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
+        else:
+            # The page typography is fixed; subject cells distribute remaining space.
+            fixed=[33,30,162]; tail=[51,43,47]
+            remain=w-2*35-sum(fixed)-sum(tail)
+            if remain/n<32:raise LayoutError(f'{n} subject columns cannot fit A4 landscape')
+            widths=fixed+[remain/n]*n+tail
+        total=sum(widths);start=(w-total)/2
+        xs=[start]
+        for value in widths:xs.append(xs[-1]+value)
+        columns=['Merit','Roll','Student Name',*self.short_labels,'Total','GPA','Grade']
+        npp=21; pages=math.ceil(self.student_count/npp)
+        c=canvas.Canvas(str(path),pagesize=landscape(A4),pageCompression=1)
+        c.setTitle(f'Class {self.class_name} {self.section} Final Examination {self.year} Merit List')
+        for page_number in range(pages):
+            self.merit_header(c,w,h,page_number+1,pages)
+            top=h-143; header_h=26; row_h=18
+            self.box(c,start,top-header_h,total,header_h,WHITE,INK,1)
+            for i,label in enumerate(columns):
+                self.text(c,(xs[i]+xs[i+1])/2,top-17,label,7.6 if i!=2 else 8.4,True,'center',maxw=widths[i]-2)
+            batch=self.students[page_number*npp:(page_number+1)*npp]
+            for j,s in enumerate(batch):
+                bottom=top-header_h-(j+1)*row_h
+                if j%2==0:self.box(c,start,bottom,total,row_h,LIGHT,LIGHT,0)
+                row=[s['section_merit'],s['roll'],s['name'],
+                     *(fmt(x['total']) for x in s['subjects']),fmt(s['corrected_total']),f"{s['gpa']:.2f}",s['grade']]
+                for col,value in enumerate(row):
+                    if col==2:
+                        self.text(c,xs[col]+6,bottom+5.3,value,8.6,maxw=widths[col]-10,minsize=7.7)
+                    elif 3<=col<3+n:
+                        failed=self.group(s,s['subjects'][col-3]['subject'])['grade']=='F'
+                        self.text(c,(xs[col]+xs[col+1])/2,bottom+5.3,value,9.4 if failed else 8.6,failed,'center',widths[col]-3,7.7)
+                        if failed:self.line(c,xs[col]+10,bottom+3.1,xs[col+1]-10,bottom+3.1,.55,INK)
+                    else:
+                        self.text(c,(xs[col]+xs[col+1])/2,bottom+5.3,value,8.6,col in (0,3+n,4+n),'center',widths[col]-3,minsize=7.7)
+                self.line(c,start,bottom,xs[-1],bottom,.43)
+            bottom=top-header_h-len(batch)*row_h
+            if bottom<45:raise LayoutError('Merit table extends below footer')
+            for col,px in enumerate(xs):
+                if col in (0,2,3,3+n,4+n,5+n,len(xs)-1):self.line(c,px,bottom,px,top-header_h,.42)
+            self.line(c,start,top-header_h,xs[-1],top-header_h,.8)
+            c.showPage()
+        c.save()
+
+    def cards(self,path: Path):
+        c=canvas.Canvas(str(path),pagesize=A4,pageCompression=1)
+        c.setTitle(f'Class {self.class_name} {self.section} Final Examination {self.year} Result Cards')
+        for s in self.students:
+            self.card(c,s)
+            c.showPage()
+        c.save()
+
+    def verify(self, card_pdf: Path, merit_pdf: Path) -> dict[str,Any]:
+        """Verify all card cells + merit scores and bold statuses from generated PDFs."""
+        w,h=A4
+        card_cells, merit_cells, fail_bold = 0,0,0
+        widths=[23,160,31,37,38,38,32,42,44,40,38]
+        widths[1]=w-70-sum(widths)+widths[1]
+        xs=[35]
+        for v in widths:xs.append(xs[-1]+v)
+        row_h=min(24,244/self.count)
+        with fitz.open(card_pdf) as doc:
+            if len(doc)!=self.student_count:raise LayoutError('Result Card PDF page count mismatch')
+            for p,s in enumerate(self.students):
+                page=doc[p];text=page.get_text()
+                if abs(page.rect.width-w)>.8 or abs(page.rect.height-h)>.8:
+                    raise LayoutError('Result Card is not A4 portrait')
+                for val in [s['name'],s['id'],f"SECTION MERIT  {s['section_merit']} / {self.student_count}",
+                            f"{fmt(s['corrected_total'])} / {fmt(self.max_full)}",f"{s['gpa']:.2f} / 5.00",
+                            'TOTAL MARKS','GRADING SCALE','Comment (By Class Teacher):',self.footer]:
+                    if val not in text:raise LayoutError(f'Result Card {p+1} missing {val!r}')
+                imgs=page.get_image_info()
+                if len(imgs)!=2:raise LayoutError(f'Unexpected photo/QR/image in card {p+1}: {len(imgs)}')
+                widgets=list(page.widgets() or [])
+                if len(widgets)!=1 or widgets[0].field_value!=comment(s['fail_count']):
+                    raise LayoutError(f'Incorrect Comment on card {p+1}')
+                for i,row in enumerate(s['subjects']):
+                    top=320+i*row_h
+                    values=[str(i+1),DISPLAY.get(norm(row['subject']),row['subject']),fmt(row['full_mark']),
+                            *(fmt(row['components'][key]) for key in FIELDS),fmt(row['total']),fmt(self.highest[i])]
+                    grade=self.group(s,row['subject'])
+                    values.extend([grade['grade'],fmt(grade['gp'])])
+                    for col in list(range(0,1))+list(range(2,11)):
+                        clip=fitz.Rect(xs[col]+1,top+.4,xs[col+1]-1,top+row_h-.4)
+                        t=''.join(word[4] for word in page.get_text('words',clip=clip))
+                        if t.strip()!=str(values[col]):
+                            raise LayoutError(f'Card {p+1} row {i+1} cell {col}: expected {values[col]!r}, got {t!r}')
+                        card_cells+=1
+        W,H=landscape(A4)
+        if self.count==10:widths=[33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
+        else:
+            remain=W-70-sum([33,30,162,51,43,47]);widths=[33,30,162]+[remain/self.count]*self.count+[51,43,47]
+        xs=[(W-sum(widths))/2]
+        for x in widths:xs.append(xs[-1]+x)
+        with fitz.open(merit_pdf) as doc:
+            if len(doc)!=math.ceil(self.student_count/21):raise LayoutError('Merit PDF page count mismatch')
+            for i,s in enumerate(self.students):
+                page=doc[i//21];local=i%21
+                if abs(page.rect.width-W)>.8 or abs(page.rect.height-H)>.8:raise LayoutError('Merit is not A4 landscape')
+                if s['name'] not in page.get_text():raise LayoutError(f'Merit student missing {s["name"]}')
+                top=169+local*18
+                for col in range(3,3+self.count):
+                    clip=fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
+                    words=page.get_text('words',clip=clip)
+                    actual=''.join(x[4] for x in words)
+                    expected=fmt(s['subjects'][col-3]['total'])
+                    if actual!=expected:raise LayoutError(f'Merit row {i+1}, subject {col-2}: {actual!r} vs {expected!r}')
+                    spans=[span for block in page.get_text('dict',clip=clip)['blocks'] if 'lines' in block
+                           for line in block['lines'] for span in line['spans']]
+                    failed=self.group(s,s['subjects'][col-3]['subject'])['grade']=='F'
+                    if len(spans)!=1 or ('Bold' in spans[0]['font'])!=failed:
+                        raise LayoutError(f'Merit bold failure mismatch at rank {i+1} subject {col-2}')
+                    fail_bold+=int(failed);merit_cells+=1
+        return {'students':self.student_count,'card_numeric_cells':card_cells,
+                'merit_subject_cells':merit_cells,'bold_failed_marks':fail_bold,
+                'comment_counts':dict(Counter(comment(s['fail_count']) for s in self.students))}
