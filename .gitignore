@@ -1,0 +1,21 @@
+# Student records: NEVER commit student identities, grades or exam outputs.
+*.pdf
+*.csv
+*.xlsx
+*.xls
+*.jsonl
+*.db
+*.sqlite*
+private_data/
+private_output/
+output/
+reports/
+*.zip
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
