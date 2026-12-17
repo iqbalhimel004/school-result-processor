@@ -26,7 +26,7 @@ py -m pytest -q
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\cards.pdf" --merit "C:\SchoolPrivate\merit.pdf" --output "C:\SchoolPrivate\results-new"
 ~~~
 
-Use --year YYYY when not 2026. Lato regular/bold fonts must be available locally; otherwise provide their local installed paths. The output folder must not already exist. If another class's subject profile is not the built-in Shapla profile, create a local draft using the profile_inspect command, have official component maxima and short labels reviewed, then pass --profile. Never make up component maxima based on observed student marks.
+Exam year is derived automatically from the original cards; optional --year YYYY verifies it and rejects mismatches. Lato regular/bold fonts must be available locally; otherwise provide their local installed paths. The output folder must not already exist. If another class's subject profile is not the built-in Shapla profile, create a local draft using the profile_inspect command, have official component maxima and short labels reviewed, then pass --profile. Never make up component maxima based on observed student marks.
 
 **Outputs:** One A4-portrait black/white Result Card per student; A4-landscape Section Merit List with bold/underlined failed-group paper marks; audit CSV/JSON. No student photo, stale QR, Class Merit Pending or Preview/Review Copy banners. Comment is auto-filled and editable; real signature already embedded; footer Powered by www.iqbalsir.bd.
 
@@ -34,7 +34,7 @@ Re-extract every printed score and rank; independently reconstruct mathematics, 
 
 ## Status — achieved versus deferred
 
-**Working:** deterministic Decimal mark ceiling and limited special promotions; Bangla+English combined grades; GP/GPA/pass/fail and exact tie ranking; source two-PDF reconciliation; Shapla component-cap profile; independent second arithmetic implementation on the same parsed data; final A4 1-page cards and 21-row/page merits; transparent original logo artwork, bundled authorized signature, grading scale, editable teacher remarks, signed/unsigned slots, black-white print design; ZIP/wheel package includes signature; CI tests (v0.4.2 baseline: 59 passed on Python 3.11 and 3.12).
+**Working:** deterministic Decimal mark ceiling and limited special promotions; Bangla+English combined grades; GP/GPA/pass/fail and exact tie ranking; source two-PDF reconciliation; Shapla component-cap profile; independent second arithmetic implementation on the same parsed data; final A4 1-page cards and 21-row/page merits; transparent original logo artwork, bundled authorized signature, grading scale, editable teacher remarks, signed/unsigned slots, black-white print design; ZIP/wheel package includes signature; CI tests (v0.4.2 baseline: 63 passed on Python 3.11 and 3.12).
 
 **Not proven/implemented universally:** actual Class Six/Seven original PDF layouts (only synthetic variation tested), arbitrary scan/OCR formats and other school image layouts, all-class Class Merit from one section, updating school databases, Class Nine final processing, and production edusitebd.tech integration. Unknown inputs must cause a clear blocked state, not guessed output.
 
