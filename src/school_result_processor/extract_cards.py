@@ -18,8 +18,15 @@ SUBJECT_COLUMNS = {
 }
 
 
-def _metadata(words, label: str) -> str:
-    labels = [w for w in words if w[4] == label and 425 < w[0] < 535 and w[1] < 170]
+def _metadata(words, label: str, label_x: float | None = None) -> str:
+    """Anchor all metadata labels to the actual ID column, not a wide x range.
+
+    In genuine long-name Shapla cards the metadata table shifts left, and
+    the value 'Bangla Medium' contains a second word 'Medium' inside the
+    previous wide x window. Only the label aligned with ID is authoritative.
+    """
+    labels = [w for w in words if w[4] == label and 425 < w[0] < 535 and w[1] < 170
+              and (label_x is None or abs(w[0] - label_x) <= 2.0)]
     if len(labels) != 1:
         raise PolicyError(f"Expected exactly one {label!r} metadata label, found {len(labels)}")
     match = labels[0]
@@ -45,7 +52,12 @@ def extract_page(page, page_number: int) -> dict:
     words = page.get_text('words')
     if not words or page.rect.width < 780 or page.rect.width > 810:
         raise PolicyError(f'Page {page_number}: not the expected native-text landscape card')
-    meta = {k.lower(): _metadata(words, k) for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
+    id_labels = [w for w in words if w[4] == 'ID' and 425 < w[0] < 535 and w[1] < 170]
+    if len(id_labels) != 1:
+        raise PolicyError(f'Page {page_number}: expected a unique ID metadata label, got {len(id_labels)}')
+    anchor = id_labels[0][0]
+    meta = {k.lower(): _metadata(words, k, anchor)
+            for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
     try:
         meta['roll'] = int(meta['roll'])
     except ValueError as e:
