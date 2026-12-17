@@ -7,7 +7,7 @@ name = "school-result-processor"
 version = "0.1.0"
 description = "Verified mark correction and audit preview for Bangladesh school results"
 requires-python = ">=3.10"
-dependencies = ["PyMuPDF>=1.23,<2"]
+dependencies = ["PyMuPDF>=1.23,<2", "reportlab>=4,<5"]
 
 [project.optional-dependencies]
 test = ["pytest>=7,<10"]
