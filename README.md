@@ -4,10 +4,15 @@ A private, offline, deterministic Python system for correcting examination resul
 
 **Version 0.4.2 - Exact Shapla design contract:** [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md).
 
+## URGENT: Finish all 2026 Class 6–8 sections NOW
+
+**Latest user instruction (2026-12-17):** Process the **9 complete original-PDF pairs, 614 students**, in the [private Google Drive source folder](https://drive.google.com/drive/u/0/folders/1ZP9ffHWO9mzz2EaHOm1zv5U-ZkIAgSIh). Prioritize producing **18 verified final A4 PDFs**; do not postpone this batch to implement permanent extraction adapters. Follow the [complete fast-track execution handoff](docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md) for exact filenames/counts, observed layout exceptions, one-off local extraction, reuse of `pipeline.recalculate` and `FinalA4Design`, source reconciliation, school logo/signature and mandatory full QA. The current normal `finalize_section` CLI **will fail on many of the new A4 original layouts** and must not be presented as their working ingestion method. **Original file readability has been checked; corrected full-class outputs are not yet complete.** All private data and intermediate files stay local.
+
 ## START HERE: New Chat, Gemini, Antigravity, Codex, IDE
 
 Read **[AGENTS.md](AGENTS.md)** first, then the [complete new-chat handoff](docs/START_HERE_NEW_CHAT.md). All durable requirements from the original school-result conversation are documented in:
 
+- [**URGENT fast-track 18-original-PDF / 614-student result finalization**](docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md)
 - [Class 6–8 correction, grade/GPA, promotion-comment, Merit policy](docs/RESULT_RULES_6_TO_8.md)
 - [Exact approved black-and-white A4 PDF design](docs/FINAL_A4_DESIGN_SPEC.md)
 - [Bengali operating and verification runbook](docs/RUNBOOK_AND_ACCEPTANCE_BN.md)
@@ -15,7 +20,7 @@ Read **[AGENTS.md](AGENTS.md)** first, then the [complete new-chat handoff](docs
 - [Future-only Class Nine separate CQ/MCQ/Practical passing](docs/CLASS9_FUTURE_REQUIREMENTS.md)
 - [Future edusitebd.tech website integration plan](docs/EDUSITEBD_FUTURE_INTEGRATION.md)
 
-**New-chat use:** Upload the TWO ORIGINAL PDFs; ask the AI to read AGENTS.md and produce final A4 results. The Head Teacher signature is auto-bundled. For a design change, specify the PDF part to modify; if requesting a sample, the AI must show ONE Result Card first. Class Nine and edusitebd.tech integration are documented future work, not presently completed.
+**New-chat use:** For this current full-class job, first use the private Drive folder in the fast-track handoff (if the AI has authorized access); user should not need to re-upload the 18 PDFs when the connector works. For an unrelated future section, upload the TWO ORIGINAL PDFs; ask the AI to read AGENTS.md and produce final A4 results. The Head Teacher signature is auto-bundled. For a design change, specify the PDF part to modify; if requesting a sample, the AI must show ONE Result Card first. Class Nine and edusitebd.tech integration are documented future work, not presently completed.
 
 
 ## Do not commit student information
@@ -69,7 +74,7 @@ Automatic comment: 0 fails PASS; 1 fail FAILED (PROMOTED); 2 fails FAILED (SPECI
 
 - **Tested on real data:** Original Class Eight/Shapla 84 Result Cards plus original 3-page Merit List, including a full generated-output numeric PDF audit.
 - **Synthetic tests:** other Class 6-8 subject rosters, comment variations, failed-score bold logic, source-geometry rejection.
-- **Not guaranteed:** any arbitrary PDF scan/layout, different school logo artwork, real Class Six/Seven card formats not yet provided. Such inputs require validated adapters and school-reviewed profiles. Do not silently substitute a grade/cap.
+- **Not guaranteed:** any arbitrary PDF scan/layout, different school logo artwork, direct `finalize_section` CLI ingestion of newly re-exported Class Six/Seven/Kadom A4 cards. These Class 6–8 **source PDFs now exist and are native-text**; for this batch a private temporary extraction/reconciliation path is approved, preserving the verified calculation and output modules and school-reviewed caps. Do not silently substitute a grade/cap.
 - **Not included:** Class Nine, student QR, photo, Class Merit across missing sections, database changes.
 - **Other legacy commands:** older single-PDF CSV preview and multi-section batch preview tools remain available **only with explicit --legacy-preview**. They do NOT produce the approved final design; always use finalize_section for two-original-PDF A4 output.
 
