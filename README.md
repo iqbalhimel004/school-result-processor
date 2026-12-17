@@ -98,3 +98,15 @@ Run all sections together using the manifest-driven batch command documented abo
 - The generated merit/result-card PDFs are clearly labeled **PREVIEW**, not exact template copies. Original school logo, QR, signatures and certified formatting are not replicated.
 - The second calculation path shares the PDF extraction and therefore is *not* an independent document audit. Manual cross-document checking, school approval and real Class Six/Seven sample cards are still mandatory.
 - Class Nine remains **out of scope** until the Class 6-8 rollout is proven.
+
+## Independent cross-document source check (v0.3.1)
+
+For highest assurance, pass BOTH original school PDF types in each manifest section:
+
+    {"class":"Eight","section":"Shapla","cards":"shapla-result-card.pdf","merit":"shapla.pdf"}
+
+When original `merit` is supplied, the processor cross-checks each roll, normalized student name, every original subject score, original Grand Total, original GPA, original Grade and original sequential Section Merit against the original individual result cards, **before** correction. Any mismatch blocks the entire batch, leaving no partially published outputs.
+
+The `audit_summary.json` file records `original_merit_check`. If the Merit List PDF is omitted, this field is marked `NOT_SUPPLIED`; do not mistake that for completed cross-document verification.
+
+The source merit parser is verified on the original Shapla 3-page native-text merit list and synthetic PDFs. School files with different geometry require another validated adapter; it must not guess values from PDF layout. Outputs remain local, and human sign-off is still necessary.

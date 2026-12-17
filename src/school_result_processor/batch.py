@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .extract_cards import extract_pdf
+from .source_merit import verify_original_merit
 from .independent_audit import AuditMismatch, audit_arithmetic
 from .component_caps import load_profile, verify_component_caps
 from .pipeline import KEYS, recalculate, write_csv
@@ -89,6 +90,14 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
         if wanted_class not in ('six', 'seven', 'eight'):
             raise PolicyError(f'Class {wanted_class} not yet supported for batch grading')
         _validate_source(students)
+        original_merit_check = {'status': 'NOT_SUPPLIED'}
+        if entry.get('merit') is not None:
+            merit_file = Path(entry['merit'])
+            if not merit_file.is_absolute():
+                merit_file = manifest.parent / merit_file
+            if not merit_file.is_file():
+                raise PolicyError(f'Original Merit List not found: {merit_file}')
+            original_merit_check = verify_original_merit(merit_file, students)
         results, components = recalculate(students)
         profile_path = entry.get('profile')
         if profile_path is not None:
@@ -99,7 +108,8 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
         component_cap_checks = verify_component_caps(students, results, approved_profile)
         audit = audit_arithmetic(students, results)
         batches.append({'class': wanted_class, 'section': wanted_section, 'cards': cards,
-                        'students': students, 'results': results, 'components': components, 'arithmetic_audit': audit, 'component_cap_checks': component_cap_checks})
+                        'students': students, 'results': results, 'components': components, 'arithmetic_audit': audit, 'component_cap_checks': component_cap_checks,
+                        'original_merit_check': original_merit_check})
 
     for class_name, expected_names in expected_norm.items():
         actual_names = {b['section'] for b in batches if b['class'] == class_name}
@@ -154,6 +164,7 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
                     'source_gpa_verified': len(b['students']),
                     'independent_arithmetic_audit': b['arithmetic_audit'],
                     'component_caps_checked': b['component_cap_checks'],
+                    'original_merit_check': b['original_merit_check'],
                     'class_merit_complete': b['class'] in expected_norm,
                     'status': 'PREVIEW_NOT_OFFICIAL'}
             if make_pdfs:
