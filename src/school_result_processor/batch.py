@@ -12,12 +12,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from .extract_cards import extract_pdf
 from .independent_audit import AuditMismatch, audit_arithmetic
-from .component_caps import verify_component_caps
+from .component_caps import load_profile, verify_component_caps
 from .pipeline import KEYS, recalculate, write_csv
 from .rules import D, Grade, PolicyError, calculate_gpa, class_6_8_groups
 
@@ -89,7 +90,13 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
             raise PolicyError(f'Class {wanted_class} not yet supported for batch grading')
         _validate_source(students)
         results, components = recalculate(students)
-        component_cap_checks = verify_component_caps(students, results)
+        profile_path = entry.get('profile')
+        if profile_path is not None:
+            profile_path = Path(profile_path)
+            if not profile_path.is_absolute():
+                profile_path = manifest.parent / profile_path
+        approved_profile = load_profile(profile_path)
+        component_cap_checks = verify_component_caps(students, results, approved_profile)
         audit = audit_arithmetic(students, results)
         batches.append({'class': wanted_class, 'section': wanted_section, 'cards': cards,
                         'students': students, 'results': results, 'components': components, 'arithmetic_audit': audit, 'component_cap_checks': component_cap_checks})
@@ -111,55 +118,65 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
         for rank, r in enumerate(ordered, 1):
             r['class_merit'] = rank
 
-    # Processing and source cross-validation succeeded; only now create private outputs.
-    output.mkdir(parents=True, exist_ok=True)
-    summaries = []
-    for b in batches:
-        directory = output / ('class_' + _slug(b['class'])) / ('section_' + _slug(b['section']))
-        if directory.exists() and any(directory.iterdir()):
-            raise PolicyError(f'Refusing to overwrite an existing section output: {directory}')
-    for b in batches:
-        directory = output / ('class_' + _slug(b['class'])) / ('section_' + _slug(b['section']))
-        directory.mkdir(parents=True, exist_ok=False)
-        results, components = b['results'], b['components']
-        write_csv(directory / 'merit_list.csv', [
-            'section_merit', 'class_merit', 'student_id', 'roll', 'name', 'gpa',
-            'grade', 'corrected_total', 'original_total', 'fail_count', 'pass'],
-            [{**r, 'student_id': r['id']} for r in results])
-        write_csv(directory / 'component_audit.csv', [
-            'student_id', 'roll', 'student_name', 'subject', 'component',
-            'original_mark', 'corrected_mark', 'original_subject_total',
-            'corrected_subject_total', 'full_marks', 'source_page'], components)
-        write_csv(directory / 'subject_grades.csv', [
-            'student_id', 'roll', 'name', 'group', 'mark', 'full_mark', 'grade', 'gp'],
-            [{**g, 'student_id': r['id'], 'roll': r['roll'], 'name': r['name']}
-             for r in results for g in r['groups']])
-        counts = Counter('pass' if r['pass'] else 'fail' for r in results)
-        info = {'class': b['class'], 'section': b['section'], 'students': len(results),
-                'pass': counts['pass'], 'fail': counts['fail'],
-                'subject_entries': sum(len(r['subjects']) for r in results),
-                'source_gpa_verified': len(b['students']),
-                'independent_arithmetic_audit': b['arithmetic_audit'],
-                'component_caps_checked': b['component_cap_checks'],
-                'class_merit_complete': b['class'] in expected_norm,
-                'status': 'PREVIEW_NOT_OFFICIAL'}
-        if make_pdfs:
-            from .pdf_export import export_merit_pdf, export_cards_pdf, verify_generated_pdfs
-            merit = directory / 'corrected_merit_list.pdf'
-            cards = directory / 'corrected_result_cards.pdf'
-            export_merit_pdf(merit, results, b['class'], b['section'])
-            export_cards_pdf(cards, results, b['class'], b['section'])
-            verify_generated_pdfs(merit, cards, results)
-            info['pdf_verified_pages'] = {'merit': 'all', 'cards': len(results)}
-        (directory / 'audit_summary.json').write_text(json.dumps(info, indent=2), encoding='utf-8')
-        summaries.append(info)
-    summary = {'status': 'PREVIEW_NOT_OFFICIAL', 'sections': summaries,
-               'total_students': sum(s['students'] for s in summaries),
-               'class_merit_complete': sorted(c for c in classes if c in expected_norm),
-               'class_merit_pending': sorted(c for c in classes if c not in expected_norm),
-               'warning': 'Human approval and independent external audit required before publication.'}
-    (output / 'batch_summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
-    return summary
+    # All sources validated. Stage the complete batch before publishing.
+    if output.exists():
+        raise PolicyError(f'Output already exists; choose a new path: {output}')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage_parent = tempfile.TemporaryDirectory(prefix='.result-staging-', dir=output.parent)
+    try:
+        work_output = Path(stage_parent.name) / 'complete-batch'
+        work_output.mkdir()
+        summaries = []
+        for b in batches:
+            directory = work_output / ('class_' + _slug(b['class'])) / ('section_' + _slug(b['section']))
+            if directory.exists() and any(directory.iterdir()):
+                raise PolicyError(f'Refusing to overwrite an existing section output: {directory}')
+        for b in batches:
+            directory = work_output / ('class_' + _slug(b['class'])) / ('section_' + _slug(b['section']))
+            directory.mkdir(parents=True, exist_ok=False)
+            results, components = b['results'], b['components']
+            write_csv(directory / 'merit_list.csv', [
+                'section_merit', 'class_merit', 'student_id', 'roll', 'name', 'gpa',
+                'grade', 'corrected_total', 'original_total', 'fail_count', 'pass'],
+                [{**r, 'student_id': r['id']} for r in results])
+            write_csv(directory / 'component_audit.csv', [
+                'student_id', 'roll', 'student_name', 'subject', 'component',
+                'original_mark', 'corrected_mark', 'original_subject_total',
+                'corrected_subject_total', 'full_marks', 'source_page'], components)
+            write_csv(directory / 'subject_grades.csv', [
+                'student_id', 'roll', 'name', 'group', 'mark', 'full_mark', 'grade', 'gp'],
+                [{**g, 'student_id': r['id'], 'roll': r['roll'], 'name': r['name']}
+                 for r in results for g in r['groups']])
+            counts = Counter('pass' if r['pass'] else 'fail' for r in results)
+            info = {'class': b['class'], 'section': b['section'], 'students': len(results),
+                    'pass': counts['pass'], 'fail': counts['fail'],
+                    'subject_entries': sum(len(r['subjects']) for r in results),
+                    'source_gpa_verified': len(b['students']),
+                    'independent_arithmetic_audit': b['arithmetic_audit'],
+                    'component_caps_checked': b['component_cap_checks'],
+                    'class_merit_complete': b['class'] in expected_norm,
+                    'status': 'PREVIEW_NOT_OFFICIAL'}
+            if make_pdfs:
+                from .pdf_export import export_merit_pdf, export_cards_pdf, verify_generated_pdfs
+                merit = directory / 'corrected_merit_list.pdf'
+                cards = directory / 'corrected_result_cards.pdf'
+                export_merit_pdf(merit, results, b['class'], b['section'])
+                export_cards_pdf(cards, results, b['class'], b['section'])
+                verify_generated_pdfs(merit, cards, results)
+                info['pdf_verified_pages'] = {'merit': 'all', 'cards': len(results)}
+            (directory / 'audit_summary.json').write_text(json.dumps(info, indent=2), encoding='utf-8')
+            summaries.append(info)
+        summary = {'status': 'PREVIEW_NOT_OFFICIAL', 'sections': summaries,
+                   'total_students': sum(s['students'] for s in summaries),
+                   'class_merit_complete': sorted(c for c in classes if c in expected_norm),
+                   'class_merit_pending': sorted(c for c in classes if c not in expected_norm),
+                   'warning': 'Human approval and independent external audit required before publication.'}
+        (work_output / 'batch_summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        work_output.replace(output)
+        return summary
+
+    finally:
+        stage_parent.cleanup()
 
 
 def main() -> int:
