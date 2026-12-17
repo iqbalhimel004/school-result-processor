@@ -58,7 +58,7 @@ def extract_page(page, page_number: int) -> dict:
     anchor = id_labels[0][0]
     meta = {k.lower(): _metadata(words, k, anchor)
             for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
-    years = set(re.findall(r'\\bFinal\\s+(?:Exam|Examination)\\s+((?:19|20)\\d{2})\\b',
+    years = set(re.findall(r'\bFinal\s+(?:Exam|Examination)\s+((?:19|20)\d{2})\b',
                            page.get_text(), flags=re.I))
     if len(years) != 1:
         raise PolicyError(f'Page {page_number}: cannot uniquely determine source exam year: {sorted(years)}')
