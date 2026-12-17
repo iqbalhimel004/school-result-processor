@@ -22,6 +22,10 @@ Read **[AGENTS.md](AGENTS.md)** first, then the [complete new-chat handoff](docs
 
 Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The authorized Head Teacher signature supplied by the school is **permanently bundled as one verified PNG asset in this private GitHub repository** so it is automatically inserted on every Result Card; no repeated signature file is required. See [SECURITY.md](SECURITY.md).
 
+## Independent audit remediation status
+
+An independent Antigravity forensic audit dated December 17, 2026 found a CRITICAL real Shapla extraction failure in previous main and 13/24 accepted deliberate PDF corruptions. Read [the audit remediation record](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). The repair is being developed separately; do not assume earlier published PDFs or the unmodified original CLI are proof of future reliability.
+
 ## Quick start on Windows
 
 Install Python 3.10 or newer and Lato Regular/Bold fonts on the PC. In PowerShell in the repository:
