@@ -47,3 +47,20 @@ Linux/Mac: use `python3 -m venv .venv`, `source .venv/bin/activate`, and `python
 - Official PDF/result-card rendering and all-section Class Merit are **not implemented**.
 - Synthetic pytest checks and a successful local original-PDF reconstruction are **not** proof that all possible input formats work.
 - Independent verification and school approval are mandatory before official use.
+
+## v0.2 Multi-section batch preview
+
+Use a PRIVATE directory on your PC for all original result-card PDFs, student names/IDs, output CSVs, and generated PDFs. Never upload those files to GitHub.
+
+1. Prepare a local manifest JSON based on examples/manifest.template.json. Enter each Class 6–8 section and its original result-card PDF path.
+2. Optionally provide the COMPLETE expected_sections roster for each class; Class Merit is generated only when all declared sections are present. Otherwise Class Merit is Pending.
+3. Run on Windows PowerShell:
+
+    python -m school_result_processor.batch --manifest "C:/SchoolPrivate/manifest.json" --output "C:/SchoolPrivate/output-v02"
+
+4. The output contains separate folders per class/section, with printable A4 landscape Merit List and 1-page-per-student Result Cards, three audit CSVs, and JSON validation summaries. Add --no-pdf for CSV-only preview.
+5. Use an EMPTY output directory. The tool refuses to overwrite existing section results.
+
+This version uses a new PREVIEW PDF layout, not an exact reproduction of the school software's original template. It intentionally does not fabricate logo, QR, signatures, or official certification.
+
+Additional limitations: the extractor is verified only on one native-text Class Eight/Shapla 10-subject (800-mark) template. Class Six/Seven layouts are attempted ONLY if they exactly match the strict validated structure. Class Nine routing remains unsupported. The second arithmetic implementation uses the SAME original PDF extraction and is not a fully independent forensic audit. Manual approval and page-by-page visual/source verification are required before publishing official results.
