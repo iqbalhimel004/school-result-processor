@@ -1,11 +1,13 @@
 """Deterministic, print-ready 2026 A4 layout approved from the Shapla sample.
 
 Use with only native-text source PDFs matching the verified school template.
-No real student information or private signature assets are included in the repo.
+No real student information is included in the repo. The single authorized
+Head Teacher signature image is bundled as a verified package asset.
 """
 from __future__ import annotations
 
 import math
+import hashlib
 from collections import Counter
 from decimal import Decimal
 from io import BytesIO
@@ -37,12 +39,17 @@ class LayoutError(ValueError):
 
 
 def _font_setup(regular: Path, bold: Path):
-    for label, file in [('SRP-Lato', regular), ('SRP-Lato-Bold', bold)]:
+    """Register a font alias unique to each path, avoiding ReportLab process-global clashes."""
+    names = []
+    for category, file in [('Regular', Path(regular)), ('Bold', Path(bold))]:
         if not file.is_file():
             raise LayoutError(f'Missing exact print font: {file}. Pass --font-regular and --font-bold.')
+        digest = hashlib.sha256(str(file.resolve()).encode('utf-8')).hexdigest()[:14]
+        label = f'SRP-Lato-{category}-{digest}'
         if label not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(label, str(file)))
-    return 'SRP-Lato', 'SRP-Lato-Bold'
+        names.append(label)
+    return names[0], names[1]
 
 
 def fmt(value):
