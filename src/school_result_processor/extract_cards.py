@@ -50,10 +50,10 @@ def extract_page(page, page_number: int) -> dict:
         meta['roll'] = int(meta['roll'])
     except ValueError as e:
         raise PolicyError(f"Page {page_number}: invalid roll {meta['roll']!r}") from e
-    row_words = [w for w in words if 52 < w[0] < 66 and 140 < w[1] < 395
+    row_words = [w for w in words if 52 < w[0] < 66 and 140 < w[1] < 450
                  and re.fullmatch(r'\d{1,2}', w[4])]
-    rows = {int(w[4]): w[1] for w in row_words if 1 <= int(w[4]) <= 10}
-    if set(rows) != set(range(1, 11)):
+    rows = {int(w[4]): w[1] for w in row_words if 1 <= int(w[4]) <= 14}
+    if len(rows) < 5 or set(rows) != set(range(1, len(rows) + 1)):
         raise PolicyError(f'Page {page_number}: unable to identify all subject rows: {sorted(rows)}')
     subjects = []
     for index, y in sorted(rows.items()):
@@ -73,8 +73,10 @@ def extract_page(page, page_number: int) -> dict:
         if not available or sum(available, D('0')) != entry['original_total']:
             raise PolicyError(f'Page {page_number}, {subject}: original sum mismatch')
         subjects.append(entry)
-    if sum((r['full_mark'] for r in subjects), D('0')) != D('800'):
-        raise PolicyError(f'Page {page_number}: unexpected full mark total')
+    if any(r['full_mark'] not in (D('50'), D('100')) for r in subjects):
+        raise PolicyError(f'Page {page_number}: unsupported subject full marks')
+    if sum((r['full_mark'] for r in subjects), D('0')) < D('300'):
+        raise PolicyError(f'Page {page_number}: implausible full mark total')
     # Independently capture the printed original Grand Total and GPA.
     def printed_decimal(x_min: float, x_max: float, y: float) -> D:
         candidates = [w[4] for w in words if x_min < w[0] < x_max
@@ -83,8 +85,13 @@ def extract_page(page, page_number: int) -> dict:
             raise PolicyError(f'Page {page_number}: printed total/GPA cannot be uniquely read: {candidates}')
         return D(candidates[0])
 
-    original_grand = printed_decimal(505, 546, rows[10] + 15.7)
-    original_gpa = printed_decimal(654, 687, rows[5] + 14.4)
+    original_grand = printed_decimal(505, 546, rows[len(rows)] + 15.7)
+    candidates = [w[4] for w in words if 654 < w[0] < 687
+                  and rows[1] - 5 < w[1] < rows[len(rows)] + 14
+                  and re.fullmatch(r'\d+\.\d{2}', w[4])]
+    if len(candidates) != 1:
+        raise PolicyError(f'Page {page_number}: GPA not uniquely readable: {candidates}')
+    original_gpa = D(candidates[0])
     if original_grand != sum((r['original_total'] for r in subjects), D('0')):
         raise PolicyError(f'Page {page_number}: printed Grand Total does not equal subject sums')
     return {'id': meta['id'], 'name': meta['name'], 'roll': meta['roll'],

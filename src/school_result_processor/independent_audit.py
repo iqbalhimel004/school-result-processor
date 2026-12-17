@@ -76,14 +76,14 @@ def audit_arithmetic(source: list[dict], processed: list[dict]) -> dict:
             group = 'Bangla' if subject.lower().startswith(('bangla 1st', 'bangla 2nd')) else ('English' if subject.lower().startswith(('english 1st', 'english 2nd')) else subject)
             group_totals[group] = group_totals.get(group, Decimal(0)) + expected
             group_full[group] = group_full.get(group, Decimal(0)) + old['full_mark']
-        if len(group_totals) != 8:
+        if len(group_totals) != len(student['subjects']) - 2:
             raise AuditMismatch(f'Expected eight groups, got {len(group_totals)} for {identity}')
         grade_results = [_independent_grade(total, group_full[group]) for group, total in group_totals.items()]
         fail_count = sum(letter == 'F' for letter, gp in grade_results)
         if fail_count:
             gpa = Decimal('0.00')
         else:
-            gpa = (sum((gp for _, gp in grade_results), Decimal(0)) / Decimal(8)).quantize(Decimal('0.01'),rounding=ROUND_HALF_EVEN)
+            gpa = (sum((gp for _, gp in grade_results), Decimal(0)) / Decimal(len(group_totals))).quantize(Decimal('0.01'),rounding=ROUND_HALF_EVEN)
         if result['fail_count'] != fail_count or result['gpa'] != gpa:
             raise AuditMismatch(f'GPA/failure count mismatch ID {identity}')
         if result['pass'] != (fail_count == 0):
