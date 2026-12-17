@@ -21,14 +21,14 @@ FULL_MARKS = [100, 50, 100, 50, 100, 100, 100, 100, 50, 50]
 def synthetic_student(student_id, name, section, roll=1):
     subject_rows = []
     for idx, (subject, maximum) in enumerate(zip(NAMES, FULL_MARKS), 1):
-        score = D(maximum) / 2
+        from school_result_processor.component_caps import builtin_profile
+        spec = builtin_profile()[idx-1]
+        components = {k: spec['caps'].get(k, D(0)) / 2 if k in spec['caps'] else None
+                      for k in ('cq', 'mcq', 'practical', 'assessment')}
+        score = sum((v for v in components.values() if v is not None), D(0))
         subject_rows.append({
             'subject_index': idx, 'subject': subject, 'full_mark': D(maximum),
-            'cq': (D('15') if subject == 'Information and Communications Technology' else (None if subject == 'Home Science' else score)),
-            'mcq': None,
-            'practical': (D('10') if subject == 'Information and Communications Technology' else (score if subject == 'Home Science' else None)),
-            'assessment': None,
-            'original_total': score,
+            **components, 'original_total': score,
         })
     return {
         'id': student_id, 'name': name, 'roll': roll, 'class': 'Eight',
