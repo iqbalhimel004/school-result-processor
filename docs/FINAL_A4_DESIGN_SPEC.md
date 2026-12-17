@@ -51,7 +51,7 @@ These are the school's requested reporting categories; do not claim external dat
 ## D. Final Result Card design - A4 Portrait
 
 - One student per A4 portrait page, sorted by corrected Section Merit. Only white, black and faint greys. Genuine school Bengali logo/name centered high near top; transparent background. No student photo, QR, or Class Merit field. Do not print Preview, Review, Pending or other draft warning labels.
-- Heading centered: FINAL EXAMINATION YYYY, then INDIVIDUAL PROGRESS REPORT | CLASS <NAME> | <SECTION>, then Bangla Medium | Day Shift | Kishoreganj.
+- Heading centered: FINAL EXAMINATION YYYY, then INDIVIDUAL PROGRESS REPORT | CLASS <NAME> | <SECTION>, then the exact source-derived MEDIUM | SHIFT Shift | Kishoreganj. Never assume Bangla Medium or Day Shift when the originals differ.
 - Light outlined identity box: exact Name, STUDENT ID, Roll, SECTION MERIT X / N.
 - Four outlined summary tiles: GRAND TOTAL corrected/full, GPA X.XX/5.00, OVERALL GRADE, RESULT PASS/FAIL.
 - Main table has 11 columns: No., Subject, Full, CQ, MCQ, Pract., CA, Total, Highest, Grade, GP; preserve paper order from the original. Render N/A with a dash, not zero. Both Bangla rows show the COMBINED Bangla Grade/GP; both English rows show the combined English Grade/GP.
@@ -86,3 +86,7 @@ Mandatory before emitting results:
 ## G. Validation boundary
 
 Shapla Class Eight, real original 84 cards + original three-page Merit List, is the proven source format: 840 subject entries, 84 grades/GPA, 156 bold paper scores, 40 pass and 44 fail. The generator re-rendered 84 A4 cards and 4 A4 landscape merit pages and read every numeric table cell back. Synthetic different-roster tests also pass. Other real Class Six/Seven source geometries and unapproved component profiles are NOT proven; unknown layouts must fail clearly and undergo a one-time adapter/profile verification. Class Nine is outside scope.
+
+### Shift and medium source integrity
+
+Read the exact `Medium` and `Shift` labels from each native original Result Card. Both are mandatory. Verify all student cards in a section agree; fail closed if absent/mixed rather than printing the reference Shapla values. The footer uses no fabricated information.
