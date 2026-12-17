@@ -2,6 +2,10 @@
 
 **Purpose:** This root file is the persistent handoff for a new ChatGPT conversation, Gemini/Antigravity, Codex, GitHub Copilot, and any developer. Always read this file FIRST. The user should not have to repeat decisions from the earlier 2026 result-processing conversation.
 
+## December 17, 2026 independent FAIL audit (MANDATORY)
+
+Read [docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md) before claiming readiness. Main SHA 26b7c63 failed real Shapla extraction; remediation PR must pass full real-source and mutation re-audit. Passing CI alone is NOT sufficient.
+
 ## Mandatory read order
 
 1. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
