@@ -63,4 +63,38 @@ Use a PRIVATE directory on your PC for all original result-card PDFs, student na
 
 This version uses a new PREVIEW PDF layout, not an exact reproduction of the school software's original template. It intentionally does not fabricate logo, QR, signatures, or official certification.
 
-Additional limitations: the extractor is verified only on one native-text Class Eight/Shapla 10-subject (800-mark) template. Class Six/Seven layouts are attempted ONLY if they exactly match the strict validated structure. Class Nine routing remains unsupported. The second arithmetic implementation uses the SAME original PDF extraction and is not a fully independent forensic audit. Manual approval and page-by-page visual/source verification are required before publishing official results.
+Additional limitations: the extractor is verified only on one native-text Class Eight/Shapla 10-subject (800-mark) template. Class Six/Seven layouts require an approved subject profile and still must match the extractor's native-text geometry. Class Nine routing remains unsupported. The second arithmetic implementation uses the SAME original PDF extraction and is not a fully independent forensic audit. Manual approval and page-by-page visual/source verification are required before publishing official results.
+
+## Class Six, Seven and Eight: one calculation policy (v0.3)
+
+All three classes use **the same mark correction, grade thresholds and ranking policy**. The script no longer assumes exactly ten subjects or an 800-mark total, but it still needs an approved subject/component profile and a source PDF matching the native-text TechSparkIT coordinate layout.
+
+- Bangla first + second paper (100+50) are combined for pass and GPA; 50/150 passes after integer correction.
+- English first + second paper (100+50) are combined in exactly the same way.
+- Other 100-mark subjects: pass 33. Other 50-mark subjects: pass 16.5 from original decimal marks (17 when corrected to integer).
+- Correct each CQ/MCQ/Practical/Assessment separately: ceil decimal, then only the approved special promotions. Do **not** round the new subject total again.
+- GPA: mean grade points of the actual subject groups (not a hard-coded number); original school's half-even two-decimal display convention.
+- Merit: descending displayed GPA, then descending Grand Total, then stable source-order tie breaker.
+- Class Merit is produced only when the manifest declares the full expected section roster and every section is included.
+
+### For source PDFs with a different subject list
+
+Create a private unapproved profile draft:
+
+    python -m school_result_processor.profile_inspect --cards "C:/SchoolPrivate/six-cards.pdf" --draft "C:/SchoolPrivate/six-profile-draft.json"
+
+The draft marks each component cap as REVIEW_ME. A school-authorized teacher must replace each placeholder with the **actual component maximum after conversion**, check that maxima sum to the subject Full Marks, and set reviewed_by_school to true. **Never set the flags from observed maxima alone.** Store this reviewed JSON privately and put its path under the section's profile field in the batch manifest:
+
+    {"class":"Six","section":"One","cards":"six-cards.pdf","profile":"six-approved-profile.json"}
+
+If the subject list exactly matches the existing Shapla reference, profile may be omitted and the strict built-in Shapla profile is used.
+
+Run all sections together using the manifest-driven batch command documented above. The processor refuses unapproved profiles, unexpected subject rows, component-cap violations, source GPA mismatches, incomplete declared Class Merit rosters, and pre-existing output paths. Results are staged locally, and are published to the specified local output directory only after the complete batch successfully finishes.
+
+### Verification / limitations
+
+- Real end-to-end extraction and arithmetic regression has been performed on the supplied **Class Eight/Shapla 84-card PDF only**. Class Six/Seven variable-roster flows have synthetic integration tests, not yet real-school PDF validation.
+- The source extractor supports its recognized native-text card geometry; it cannot certify arbitrary school PDF templates or scanned files. It fails closed on unrecognized layouts.
+- The generated merit/result-card PDFs are clearly labeled **PREVIEW**, not exact template copies. Original school logo, QR, signatures and certified formatting are not replicated.
+- The second calculation path shares the PDF extraction and therefore is *not* an independent document audit. Manual cross-document checking, school approval and real Class Six/Seven sample cards are still mandatory.
+- Class Nine remains **out of scope** until the Class 6-8 rollout is proven.
