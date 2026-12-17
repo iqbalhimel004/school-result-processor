@@ -106,7 +106,7 @@ Each PR is at https://github.com/iqbalhimel004/school-result-processor/pull/NUMB
 
 ## 7. Verified data and current known limits
 
-Class Eight/Shapla original two PDFs were the only fully real school source format validated as of 2026-12-17. 84 students; 840 subject rows, 3,360 theoretical component slots, 2,268 applicable numeric score fields. Corrected output re-extraction: 8,400 card body numeric/grade cells + 756 card aggregate cells + 1,344 Merit List row fields = **10,500 checked printed cells**, plus 156 failed-group paper bold checks and 84 comment/signature checks. GitHub v0.4.2 synthetic test baseline: **59 passed** on Python 3.11/3.12, wheel asset included.
+Class Eight/Shapla original two PDFs were the only fully real school source format validated as of 2026-12-17. 84 students; 840 subject rows, 3,360 theoretical component slots, 2,268 applicable numeric score fields. Corrected output re-extraction: 8,400 card body numeric/grade cells + 756 card aggregate cells + 1,344 Merit List row fields = **10,500 checked printed cells**, plus 156 failed-group paper bold checks and 84 comment/signature checks. GitHub v0.4.2 synthetic test baseline: **63 passed at audited 26b7c63 baseline** on Python 3.11/3.12, wheel asset included.
 
 Not yet demonstrated: actual Class Six/Seven original PDFs of unverified geometry, entire class merit across all sections, alternate schools, scanned PDFs, live website integration, Class Nine end-to-end processing. Do not say these are finished simply because a pure rule function exists. Development stops on unknown/unreviewed profiles.
 
