@@ -20,7 +20,7 @@ py -m pytest -q
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\class8\shapla-result-card.pdf" --merit "C:\SchoolPrivate\class8\shapla.pdf" --output "C:\SchoolPrivate\output\shapla-final"
 ~~~
 
-Use --font-regular and --font-bold for explicit local Lato file paths, and --year for a year other than 2026. Output MUST be a non-existent directory; no overwrites.
+Use --font-regular and --font-bold for explicit local Lato file paths, and optional --year only to VERIFY the exam year detected from originals. Mismatch blocks. Output MUST be a non-existent directory; no overwrites.
 
 For a different subject layout, produce a locally reviewed component-cap profile with the profile_inspect command, and use --profile. The profile needs official component maxima and a unique short_label for each paper in its original PDF order (e.g. BN1, BN2, EN1, EN2, Math, Sci). Do NOT infer caps from observed top scores.
 
