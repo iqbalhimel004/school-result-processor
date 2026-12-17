@@ -66,6 +66,8 @@ def test_synthetic_final_layout_all_cells_and_comments(tmp_path):
     assert info['students']==3
     assert info['card_numeric_cells']==270
     assert info['merit_subject_cells']==27
+    assert info['merit_all_cells']==3*(3+9+3)
+    assert info['total_row_cells']==3*9
     assert info['bold_failed_marks']==3
     assert info['comment_counts']=={'PASS':1,'FAILED (PROMOTED)':2}
     with fitz.open(cards) as doc:
