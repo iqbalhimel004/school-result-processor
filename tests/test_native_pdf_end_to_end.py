@@ -38,7 +38,7 @@ def make_source_pair(folder: Path, exam_year: str = '2026', name='Synthetic Stud
             max_mark = spec['full_mark']
             row = {field: cap / D(2) for field,cap in spec['caps'].items()}
             total = sum(row.values(),D(0))
-            page.insert_text((56,y),str(k+1),fontsize=9)
+            page.insert_text((56,y),str(k+1),fontsize=7.2)
             page.insert_text((70,y),spec['name'],fontsize=7.2)
             page.insert_text((259,y),f'{max_mark:.2f}',fontsize=8)
             for field,x in [('cq',294),('mcq',352),('practical',401),('assessment',455)]:
