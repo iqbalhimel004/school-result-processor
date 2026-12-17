@@ -428,7 +428,7 @@ class FinalA4Design:
     def verify(self, card_pdf: Path, merit_pdf: Path) -> dict[str,Any]:
         """Verify all card cells + merit scores and bold statuses from generated PDFs."""
         w,h=A4
-        card_cells, merit_cells, fail_bold = 0,0,0
+        card_cells, merit_cells, fail_bold, merit_all_cells, total_row_cells = 0,0,0,0,0
         widths=[23,160,31,37,38,38,32,42,44,40,38]
         widths[1]=w-70-sum(widths)+widths[1]
         xs=[35]
@@ -440,7 +440,7 @@ class FinalA4Design:
                 page=doc[p];text=page.get_text()
                 if abs(page.rect.width-w)>.8 or abs(page.rect.height-h)>.8:
                     raise LayoutError('Result Card is not A4 portrait')
-                for val in [s['name'],s['id'],f"SECTION MERIT  {s['section_merit']} / {self.student_count}",
+                for val in [s['name'],s['id'],f"ROLL  {s['roll']}",f"SECTION MERIT  {s['section_merit']} / {self.student_count}",
                             f"{fmt(s['corrected_total'])} / {fmt(self.max_full)}",f"{s['gpa']:.2f} / 5.00",
                             'TOTAL MARKS','GRADING SCALE','Comment (By Class Teacher):',self.footer]:
                     if val not in text:raise LayoutError(f'Result Card {p+1} missing {val!r}')
@@ -461,6 +461,17 @@ class FinalA4Design:
                         if t.strip()!=str(values[col]):
                             raise LayoutError(f'Card {p+1} row {i+1} cell {col}: expected {values[col]!r}, got {t!r}')
                         card_cells+=1
+                sums=[sum((sub['components'][key] for sub in s['subjects']
+                           if sub['components'][key] is not None),D(0)) for key in FIELDS]
+                total_row_expected=[fmt(self.max_full),*(fmt(v) for v in sums),
+                                    fmt(s['corrected_total']),'-','-','-']
+                total_top=320+self.count*row_h
+                for col,value in enumerate(total_row_expected,start=2):
+                    clip=fitz.Rect(xs[col]+1,total_top+.4,xs[col+1]-1,total_top+21.6)
+                    actual=''.join(word[4] for word in page.get_text('words',clip=clip))
+                    if actual!=value:
+                        raise LayoutError(f'Card {p+1} total row cell {col}: expected {value!r}, got {actual!r}')
+                    total_row_cells+=1
         W,H=landscape(A4)
         if self.count==10:widths=[33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
         else:
@@ -474,6 +485,17 @@ class FinalA4Design:
                 if abs(page.rect.width-W)>.8 or abs(page.rect.height-H)>.8:raise LayoutError('Merit is not A4 landscape')
                 if s['name'] not in page.get_text():raise LayoutError(f'Merit student missing {s["name"]}')
                 top=169+local*18
+                row_values=[str(s['section_merit']),str(s['roll']),s['name'],
+                            *(fmt(row['total']) for row in s['subjects']),
+                            fmt(s['corrected_total']),f"{s['gpa']:.2f}",s['grade']]
+                for col,value in enumerate(row_values):
+                    clip=fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
+                    words=page.get_text('words',clip=clip)
+                    actual=(' '.join(word[4] for word in words) if col==2
+                            else ''.join(word[4] for word in words))
+                    if actual!=value:
+                        raise LayoutError(f'Merit rank {i+1} column {col}: expected {value!r}, got {actual!r}')
+                    merit_all_cells+=1
                 for col in range(3,3+self.count):
                     clip=fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
                     words=page.get_text('words',clip=clip)
@@ -487,5 +509,7 @@ class FinalA4Design:
                         raise LayoutError(f'Merit bold failure mismatch at rank {i+1} subject {col-2}')
                     fail_bold+=int(failed);merit_cells+=1
         return {'students':self.student_count,'card_numeric_cells':card_cells,
+                'total_row_cells':total_row_cells,
+                'merit_all_cells':merit_all_cells,
                 'merit_subject_cells':merit_cells,'bold_failed_marks':fail_bold,
                 'comment_counts':dict(Counter(comment(s['fail_count']) for s in self.students))}
