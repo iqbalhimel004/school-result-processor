@@ -2,20 +2,25 @@
 
 **Purpose:** This root file is the persistent handoff for a new ChatGPT conversation, Gemini/Antigravity, Codex, GitHub Copilot, and any developer. Always read this file FIRST. The user should not have to repeat decisions from the earlier 2026 result-processing conversation.
 
+## CURRENT PRIORITY: Fast-track all 614 Class 6–8 final results (2026-12-17)
+
+**Read [the urgent all-sections fast-track handoff](docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md) BEFORE following older generic PDF/parser instructions.** The user has now supplied 18 readable original PDFs for **9 sections and 614 students** through the private Google Drive folder linked there. The IMMEDIATE task is to make **18 final A4 PDFs**, using verified one-off LOCAL extraction plus the existing `pipeline.recalculate`, `verify_component_caps`, `audit_arithmetic`, `FinalA4Design` and full final-PDF readback. **Do not first spend hours building permanent source adapters.** The normal `finalize_section` CLI does NOT accept the different new A4 page geometry as-is; do not pretend it does. This is an execution priority, not evidence that corrected final PDFs exist. Preserve strict school rules, privacy and full independent verification; do not hand-type 614 students.
+
 ## December 17, 2026 independent audit — resolved for Shapla, not Class 6/7
 
 Read the [independent PR #10 acceptance](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md) and [historical failing baseline](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). Class Eight/Shapla's full two-source processing and 24/24 mutations passed external re-audit on exact PR head SHA 390a664; PR #10 was squash-merged as `d649df4`. This does NOT establish real Class Six/Seven support. Post-merge main Actions run `#50051069306` failed before step execution because the account's 2,000 monthly free GitHub Actions minutes were exhausted (not a Python test failure); run `py -m pytest -q` and wheel verification locally while hosted minutes are exhausted.
 
 ## Mandatory read order
 
-1. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
+1. [docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md](docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md) — **URGENT CURRENT user task, real 18-PDF inventory, efficient scratch-extraction/QA path**.
+3. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
 2. [docs/RESULT_RULES_6_TO_8.md](docs/RESULT_RULES_6_TO_8.md) — binding Class Six/Seven/Eight math, grading, merit, promotion-comment policy.
-3. [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md) — exact approved printable Result Card and Merit List appearance and content.
-4. [docs/RUNBOOK_AND_ACCEPTANCE_BN.md](docs/RUNBOOK_AND_ACCEPTANCE_BN.md) — Bengali operating instructions, PDF render/verification, common errors, source handoff.
-5. [docs/PROJECT_HISTORY_AND_DECISIONS.md](docs/PROJECT_HISTORY_AND_DECISIONS.md) — why the rules and design evolved, past audit corrections, pull requests and decisions.
-6. [docs/CLASS9_FUTURE_REQUIREMENTS.md](docs/CLASS9_FUTURE_REQUIREMENTS.md) — future-only Class Nine policies, unresolved decisions; DO NOT activate them for Class Six–Eight.
-7. [docs/EDUSITEBD_FUTURE_INTEGRATION.md](docs/EDUSITEBD_FUTURE_INTEGRATION.md) — future site/module implementation proposal, not an existing integration.
-8. [README.md](README.md), [SECURITY.md](SECURITY.md), relevant source and tests.
+4. [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md) — exact approved printable Result Card and Merit List appearance and content.
+5. [docs/RUNBOOK_AND_ACCEPTANCE_BN.md](docs/RUNBOOK_AND_ACCEPTANCE_BN.md) — Bengali operating instructions, PDF render/verification, common errors, source handoff.
+6. [docs/PROJECT_HISTORY_AND_DECISIONS.md](docs/PROJECT_HISTORY_AND_DECISIONS.md) — why the rules and design evolved, past audit corrections, pull requests and decisions.
+7. [docs/CLASS9_FUTURE_REQUIREMENTS.md](docs/CLASS9_FUTURE_REQUIREMENTS.md) — future-only Class Nine policies, unresolved decisions; DO NOT activate them for Class Six–Eight.
+8. [docs/EDUSITEBD_FUTURE_INTEGRATION.md](docs/EDUSITEBD_FUTURE_INTEGRATION.md) — future site/module implementation proposal, not an existing integration.
+9. [README.md](README.md), [SECURITY.md](SECURITY.md), relevant source and tests.
 
 ## User's goals and non-negotiables
 
@@ -58,5 +63,5 @@ No `--signature` needed; approved signature ships in `src/school_result_processo
 - Read the current main branch and active PRs before editing. Make changes in a feature branch, add tests, run CI, then merge only verified changes.
 - For ambiguous input or failing data checks, report the exact offending source file/page/student/subject; never silently cap, guess or set blanks to zero.
 - A successful student result requires correct arithmetic, source-to-source reconciliation, PDF text field validation AND visual/print QA, with clear scope limitations.
-- If input PDFs are not attached in the current chat, do not claim you have them; ask the user to upload the two originals (never the signature).
+- If input PDFs are not attached, first check the **authenticated private Drive folder** recorded in the fast-track handoff; fetch from there if connected. If inaccessible, explain the access blocker and request the originals once, never the bundled signature. Do not claim source files were fetched if they were not.
 - When asked about `edusitebd.tech`, read the destination site's actual repository/framework FIRST and then follow the future integration blueprint; do not assume a Next.js, Django or Flask stack.
