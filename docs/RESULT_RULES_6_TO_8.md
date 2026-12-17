@@ -33,7 +33,7 @@ Check the paper maximum and each applicable component's official converted maxim
 
 ## 3. Paper groups, pass/fail and GPA
 
-Bangla 1st (100) + Bangla 2nd (50) = one **150-mark graded group**, minimum **50** to pass. English 1st (100) + English 2nd (50) = a second **150-mark graded group**, minimum **50**. Each group's Grade and GP is shared by its two component-paper rows. No individual Bangla/English paper pass requirement.
+Bangla 1st (100) + Bangla 2nd (50) = one **150-mark graded group**, minimum **50/150** to pass. English 1st (100) + English 2nd (50) = a second **150-mark graded group**, minimum **50**. Each group's Grade and GP is shared by its two component-paper rows. No individual Bangla/English paper pass requirement.
 
 Example: Bangla 1st 20 + Bangla 2nd 35 = 55/150 → passing; no failed group. A combined 49/150 is failing and both paper values in the Merit List get bold styling.
 
