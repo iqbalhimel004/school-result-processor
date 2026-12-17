@@ -75,34 +75,44 @@ def group_grade(paper_scores: list[Decimal], full_marks: list[Decimal]) -> Grade
 
 
 def class_6_8_groups(records: list[dict]) -> list[dict]:
-    """Group Bangla 1+2, English 1+2, six other subjects.
+    """Apply the same pass/GPA rules to any approved Class 6-8 roster.
 
-    Requires exactly the ten Shapla-like subjects, not merely positions.
+    Bangla/English 1st+2nd papers are combined into 150-mark groups.
+    Remaining 50/100-mark subjects count as separate groups.
     """
-    if len(records) != 10:
-        raise PolicyError(f'Expected ten subject rows, got {len(records)}')
-    def norm(x: str) -> str:
-        return ' '.join(x.lower().split())
+    if len(records) < 5:
+        raise PolicyError(f'Unexpectedly short subject roster: {len(records)}')
+    def norm(value: str) -> str:
+        return ' '.join(value.casefold().split())
     names = [norm(r['subject']) for r in records]
-    if len(set(names)) != 10:
+    if len(set(names)) != len(names):
         raise PolicyError('Duplicate subjects')
-    def type_of(n):
-        if n.startswith('bangla 1st'): return 'Bangla'
-        if n.startswith('bangla 2nd'): return 'Bangla'
-        if n.startswith('english 1st'): return 'English'
-        if n.startswith('english 2nd'): return 'English'
-        return n.title()
-    groups = {}
-    for r in records:
-        key = type_of(norm(r['subject']))
-        groups.setdefault(key, []).append(r)
-    if len(groups) != 8 or len(groups.get('Bangla', [])) != 2 or len(groups.get('English', [])) != 2:
-        raise PolicyError(f'Unexpected group layout: {list(groups)}')
+    groups: dict[str, list[dict]] = {}
+    counts = {'bangla 1st': 0, 'bangla 2nd': 0, 'english 1st': 0, 'english 2nd': 0}
+    for row, name in zip(records, names):
+        for prefix in counts:
+            if name.startswith(prefix):
+                counts[prefix] += 1
+                break
+        group = ('Bangla' if name.startswith(('bangla 1st', 'bangla 2nd'))
+                 else 'English' if name.startswith(('english 1st', 'english 2nd'))
+                 else row['subject'].strip().title())
+        if row['full_mark'] not in (D('50'), D('100')):
+            raise PolicyError(f'Unsupported paper maximum: {row["subject"]}: {row["full_mark"]}')
+        groups.setdefault(group, []).append(row)
+    if any(v != 1 for v in counts.values()):
+        raise PolicyError(f'Expected one of each Bangla and English paper: {counts}')
+    if sum((r['full_mark'] for r in groups['Bangla']), D(0)) != D('150') or \
+       sum((r['full_mark'] for r in groups['English']), D(0)) != D('150'):
+        raise PolicyError('Bangla and English 1st+2nd must each total 150 marks')
+    if any(len(rows) != 1 for group, rows in groups.items() if group not in ('Bangla', 'English')):
+        raise PolicyError('Duplicate non-language grade group')
+    if len(groups) != len(records) - 2:
+        raise PolicyError('Unexpected subject group count')
     out = []
     for name, rows in groups.items():
-        # Pass and grade for combined 150-mark groups are based on combined total.
-        full = sum((r['full_mark'] for r in rows), D('0'))
-        total = sum((r['total'] for r in rows), D('0'))
+        full = sum((r['full_mark'] for r in rows), D(0))
+        total = sum((r['total'] for r in rows), D(0))
         grade = grade_by_percent(total, full)
         out.append({'group': name, 'mark': total, 'full_mark': full,
                     'grade': grade.letter, 'gp': grade.point})
