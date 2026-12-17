@@ -109,6 +109,11 @@ def suggest_profile(students: list[dict]) -> dict:
     if not students:
         raise PolicyError('No students')
     names = [s['subject'] for s in students[0]['subjects']]
+    expected = [(r['subject'], r['full_mark']) for r in students[0]['subjects']]
+    for student in students:
+        actual = [(r['subject'], r['full_mark']) for r in student['subjects']]
+        if actual != expected:
+            raise PolicyError(f'Inconsistent subject count/order/full marks for roll {student.get("roll")}')
     template = []
     for ix, row in enumerate(students[0]['subjects']):
         observed = {}
