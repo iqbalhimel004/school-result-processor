@@ -24,7 +24,12 @@ def test_invalid_marks_blocked(bad):
 
 def test_n_a_and_zero():
     assert correct_component('N/A') is None
-    assert correct_component('') is None
+    with pytest.raises(PolicyError, match='Blank mark'):
+        correct_component('')
+    with pytest.raises(PolicyError, match='Blank mark'):
+        correct_component('   ')
+    with pytest.raises(PolicyError, match='Boolean'):
+        correct_component(True)
     assert correct_component('0') == 0
 
 def test_total_no_second_promotion():

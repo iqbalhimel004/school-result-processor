@@ -1,11 +1,13 @@
 """Deterministic, print-ready 2026 A4 layout approved from the Shapla sample.
 
 Use with only native-text source PDFs matching the verified school template.
-No real student information or private signature assets are included in the repo.
+No real student information is included in the repo. The single authorized
+Head Teacher signature image is bundled as a verified package asset.
 """
 from __future__ import annotations
 
 import math
+import hashlib
 from collections import Counter
 from decimal import Decimal
 from io import BytesIO
@@ -37,12 +39,17 @@ class LayoutError(ValueError):
 
 
 def _font_setup(regular: Path, bold: Path):
-    for label, file in [('SRP-Lato', regular), ('SRP-Lato-Bold', bold)]:
+    """Register a font alias unique to each path, avoiding ReportLab process-global clashes."""
+    names = []
+    for category, file in [('Regular', Path(regular)), ('Bold', Path(bold))]:
         if not file.is_file():
             raise LayoutError(f'Missing exact print font: {file}. Pass --font-regular and --font-bold.')
+        digest = hashlib.sha256(str(file.resolve()).encode('utf-8')).hexdigest()[:14]
+        label = f'SRP-Lato-{category}-{digest}'
         if label not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(label, str(file)))
-    return 'SRP-Lato', 'SRP-Lato-Bold'
+        names.append(label)
+    return names[0], names[1]
 
 
 def fmt(value):
@@ -162,6 +169,7 @@ class FinalA4Design:
             self.short_labels = short_labels
         if len(set(self.short_labels)) != self.count:
             raise LayoutError('Merit short labels must be distinct')
+        self.merit_legend = self._dynamic_legend_lines()
         rolls, ids = set(), set()
         for index, s in enumerate(students, 1):
             if (s['class'].strip().title(), s['section'].strip().title()) != (self.class_name,self.section):
@@ -182,9 +190,52 @@ class FinalA4Design:
         expected = sorted(students,key=lambda s: (-s['gpa'],-s['corrected_total'],s['roll']))
         if [s['id'] for s in students] != [s['id'] for s in expected]:
             raise LayoutError('Students not ordered by GPA, Grand Total and Roll')
+        for student in students:
+            source_year = student.get('exam_year')
+            if source_year is not None and str(source_year) != self.year:
+                raise LayoutError(f'Exam year discrepancy: source={source_year}, output={self.year}')
         self.highest = [max(s['subjects'][i]['total'] for s in students) for i in range(self.count)]
         self.header = ImageReader(header_from_original_cards(cards_source))
         self.signature = ImageReader(signature_as_black_transparent(signature))
+
+    def _dynamic_legend_lines(self):
+        """Explain only abbreviations that occur in this document, without false BGS claims."""
+        present = set(self.short_labels)
+        entries = []
+        covered = set()
+        if {'BN1', 'BN2'} <= present:
+            entries.append('BN1/2 = Bangla')
+            covered.update(('BN1', 'BN2'))
+        if {'EN1', 'EN2'} <= present:
+            entries.append('EN1/2 = English')
+            covered.update(('EN1', 'EN2'))
+        for code, original in zip(self.short_labels, self.subject_names):
+            if code in covered:
+                continue
+            if code in ('Math', 'Sci', 'Rel', 'ICT', 'Home'):
+                continue
+            display = DISPLAY.get(norm(original), original)
+            entries.append(f'{code} = {display}')
+        if not entries:
+            entries = ['Paper abbreviations correspond to table headers']
+        limit = landscape(A4)[0] - 64
+        lines = []
+        current = ''
+        for part in entries:
+            candidate = f'{current}  |  {part}' if current else part
+            if stringWidth(candidate, self.font, 7.1) <= limit:
+                current = candidate
+            else:
+                if current:
+                    lines.append(current)
+                current = part
+                if stringWidth(current, self.font, 7.1) > limit:
+                    raise LayoutError(f'Merit abbreviation too long: {part}')
+        if current:
+            lines.append(current)
+        if len(lines) > 2:
+            raise LayoutError('Merit abbreviation legend needs more than two lines')
+        return lines
 
     def text(self,c,x,y,value,size=9,bold=False,align='left',maxw=None,minsize=7.0):
         value = str(value)
@@ -371,9 +422,10 @@ class FinalA4Design:
             self.text(c,left+11,h-111,label,7,True)
             self.text(c,left+11,h-125,value,10.3,True)
         self.text(c,w-32,30,f'Page {page} of {pages}',8.1,align='right')
-        self.text(c,32,30,'BN1/2 = Bangla  |  EN1/2 = English  |  BGS = Bangladesh & Global Studies',7.7)
         self.text(c,32,43,'Bold mark = failed subject group. Bangla/English 1st+2nd papers graded together.',7.5)
-        self.text(c,w/2,15,self.footer,7.4,align='center')
+        for j,part in enumerate(self.merit_legend):
+            self.text(c,32,34-10*j if len(self.merit_legend)==2 else 30,part,7.1,maxw=w-64)
+        self.text(c,w/2,12 if len(self.merit_legend)==2 else 15,self.footer,7.4,align='center')
 
     def merit(self,path: Path):
         w,h=landscape(A4)
@@ -407,7 +459,14 @@ class FinalA4Design:
                      *(fmt(x['total']) for x in s['subjects']),fmt(s['corrected_total']),f"{s['gpa']:.2f}",s['grade']]
                 for col,value in enumerate(row):
                     if col==2:
-                        self.text(c,xs[col]+6,bottom+5.3,value,8.6,maxw=widths[col]-10,minsize=7.7)
+                        if stringWidth(value,self.font,8.6) <= widths[col]-10:
+                            self.text(c,xs[col]+6,bottom+5.3,value,8.6,maxw=widths[col]-10,minsize=7.7)
+                        else:
+                            # 18pt row admits two legible 7.7pt baselines for long names.
+                            lines = self.wrapped(value,widths[col]-10,7.7)
+                            for line_index,segment in enumerate(lines):
+                                baseline = bottom+9.6-(7.1*line_index) if len(lines)==2 else bottom+5.3
+                                self.text(c,xs[col]+6,baseline,segment,7.7,maxw=widths[col]-10,minsize=7.7)
                     elif 3<=col<3+n:
                         failed=self.group(s,s['subjects'][col-3]['subject'])['grade']=='F'
                         self.text(c,(xs[col]+xs[col+1])/2,bottom+5.3,value,9.4 if failed else 8.6,failed,'center',widths[col]-3,7.7)
@@ -431,91 +490,283 @@ class FinalA4Design:
             c.showPage()
         c.save()
 
-    def verify(self, card_pdf: Path, merit_pdf: Path) -> dict[str,Any]:
-        """Verify all card cells + merit scores and bold statuses from generated PDFs."""
-        w,h=A4
-        card_cells, merit_cells, fail_bold, merit_all_cells, total_row_cells = 0,0,0,0,0
-        widths=[23,160,31,37,38,38,32,42,44,40,38]
-        widths[1]=w-70-sum(widths)+widths[1]
-        xs=[35]
-        for v in widths:xs.append(xs[-1]+v)
-        row_h=min(24,244/self.count)
+    def verify(self, card_pdf: Path, merit_pdf: Path) -> dict[str, Any]:
+        """Read back every printed field plus image, form and underline integrity.
+
+        This verifies rendered PDFs, not only the in-memory result dictionary.
+        It cannot replace a separate source-PDF audit or human print inspection.
+        """
+        w, h = A4
+        card_cells = merit_cells = fail_bold = merit_all_cells = total_row_cells = 0
+
+        def normalized(value):
+            return ' '.join(str(value).split())
+
+        def region_lines(page, rect):
+            return [normalized(line) for line in
+                    page.get_text('text', clip=rect).splitlines()
+                    if normalized(line)]
+
+        def assert_lines(page, rect, expected, context):
+            actual = region_lines(page, rect)
+            wanted = [normalized(line) for line in expected]
+            if actual != wanted:
+                raise LayoutError(f'{context}: expected {wanted!r}, PDF has {actual!r}')
+
+        # ReportLab writes a PNG color image and, for transparency, a separate
+        # /SMask. Compare BOTH image pixels and alpha pixels with the expected
+        # authenticated image reader, not merely the XObject count.
+        def verify_image(page, doc, reader, bbox, context):
+            candidates = [
+                info for info in page.get_image_info(xrefs=True)
+                if all(abs(a - b) <= .65 for a, b in zip(info['bbox'], bbox))]
+            if len(candidates) != 1:
+                raise LayoutError(f'{context}: required image not in approved position')
+            info = candidates[0]
+            if (info['width'], info['height']) != reader.getSize():
+                raise LayoutError(f'{context}: unexpected embedded image dimensions')
+            expected_rgb = reader.getRGBData()
+            expected_alpha_reader = getattr(reader, '_dataA', None)
+            if expected_alpha_reader is None or not info['has-mask'] or info['xref'] <= 0:
+                raise LayoutError(f'{context}: missing authentic transparency mask')
+            images = [item for item in page.get_images(full=True) if item[0] == info['xref']]
+            if len(images) != 1 or images[0][1] <= 0:
+                raise LayoutError(f'{context}: missing PDF soft-mask XObject')
+            rgb = fitz.Pixmap(doc, info['xref'])
+            alpha = fitz.Pixmap(doc, images[0][1])
+            if (rgb.samples != expected_rgb or
+                    alpha.samples != expected_alpha_reader.getRGBData()):
+                raise LayoutError(f'{context}: embedded image pixels differ from approved asset')
+
+        widths = [23,160,31,37,38,38,32,42,44,40,38]
+        widths[1] = w - 70 - sum(widths) + widths[1]
+        xs = [35]
+        for v in widths:
+            xs.append(xs[-1] + v)
+        row_h = min(24.0, 244.0 / self.count)
+        top = h - 288
+        head_bottom = top - 32
+
         with fitz.open(card_pdf) as doc:
-            if len(doc)!=self.student_count:raise LayoutError('Result Card PDF page count mismatch')
-            for p,s in enumerate(self.students):
-                page=doc[p];text=page.get_text()
-                if abs(page.rect.width-w)>.8 or abs(page.rect.height-h)>.8:
-                    raise LayoutError('Result Card is not A4 portrait')
-                for val in [s['name'],s['id'],f"ROLL  {s['roll']}",f"SECTION MERIT  {s['section_merit']} / {self.student_count}",
-                            f"{fmt(s['corrected_total'])} / {fmt(self.max_full)}",f"{s['gpa']:.2f} / 5.00",
-                            'TOTAL MARKS','GRADING SCALE','Comment (By Class Teacher):',self.footer]:
-                    if val not in text:raise LayoutError(f'Result Card {p+1} missing {val!r}')
-                imgs=page.get_image_info()
-                if len(imgs)!=2:raise LayoutError(f'Unexpected photo/QR/image in card {p+1}: {len(imgs)}')
-                widgets=list(page.widgets() or [])
-                if len(widgets)!=1 or widgets[0].field_value!=comment(s['fail_count']):
-                    raise LayoutError(f'Incorrect Comment on card {p+1}')
-                for i,row in enumerate(s['subjects']):
-                    top=320+i*row_h
-                    values=[str(i+1),DISPLAY.get(norm(row['subject']),row['subject']),fmt(row['full_mark']),
-                            *(fmt(row['components'][key]) for key in FIELDS),fmt(row['total']),fmt(self.highest[i])]
-                    grade=self.group(s,row['subject'])
-                    values.extend([grade['grade'],fmt(grade['gp'])])
-                    for col in list(range(0,1))+list(range(2,11)):
-                        clip=fitz.Rect(xs[col]+1,top+.4,xs[col+1]-1,top+row_h-.4)
-                        t=''.join(word[4] for word in page.get_text('words',clip=clip))
-                        if t.strip()!=str(values[col]):
-                            raise LayoutError(f'Card {p+1} row {i+1} cell {col}: expected {values[col]!r}, got {t!r}')
-                        card_cells+=1
-                sums=[sum((sub['components'][key] for sub in s['subjects']
-                           if sub['components'][key] is not None),D(0)) for key in FIELDS]
-                total_row_expected=[fmt(self.max_full),*(fmt(v) for v in sums),
-                                    fmt(s['corrected_total']),'-','-','-']
-                total_top=320+self.count*row_h
-                for col,value in enumerate(total_row_expected,start=2):
-                    clip=fitz.Rect(xs[col]+1,total_top+.4,xs[col+1]-1,total_top+21.6)
-                    actual=''.join(word[4] for word in page.get_text('words',clip=clip))
-                    if actual!=value:
-                        raise LayoutError(f'Card {p+1} total row cell {col}: expected {value!r}, got {actual!r}')
-                    total_row_cells+=1
-        W,H=landscape(A4)
-        if self.count==10:widths=[33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
+            if len(doc) != self.student_count:
+                raise LayoutError('Result Card PDF page count mismatch')
+            for page_index, student in enumerate(self.students):
+                page = doc[page_index]
+                if abs(page.rect.width - w) > .8 or abs(page.rect.height - h) > .8:
+                    raise LayoutError(f'Card {page_index+1}: not A4 portrait')
+                who = f'Card {page_index+1}, roll {student["roll"]}'
+                assert_lines(page, fitz.Rect(35, 174, w-35, 226),
+                    ['STUDENT', student['name'], f"STUDENT ID {student['id']}",
+                     f"ROLL {student['roll']}",
+                     f"SECTION MERIT {student['section_merit']} / {self.student_count}"],
+                    who + ' identity')
+                # Explicit rectangle checks reject prefix collisions such as
+                # ROLL 1 being changed to ROLL 12.
+                header_rect = fitz.Rect(35, 96, w-35, 174)
+                header_text = page.get_text('text', clip=header_rect)
+                for value in (f'FINAL EXAMINATION {self.year}',
+                              f'INDIVIDUAL PROGRESS REPORT  |  CLASS {self.class_name.upper()}  |  {self.section.upper()}',
+                              f'{self.medium}  |  {self.shift} Shift  |  Kishoreganj'):
+                    if normalized(value) not in normalized(header_text):
+                        raise LayoutError(f'{who}: missing or altered exam header {value!r}')
+
+                tile_gap = 8
+                tile_width = (w - 70 - 3*tile_gap) / 4
+                tile_bottom = h - 279
+                tiles = [
+                    ('GRAND TOTAL', f"{fmt(student['corrected_total'])} / {fmt(self.max_full)}"),
+                    ('GPA', f"{student['gpa']:.2f} / 5.00"),
+                    ('OVERALL GRADE', student['grade']),
+                    ('RESULT', 'PASS' if student['pass'] else 'FAIL')]
+                for i, (label, value) in enumerate(tiles):
+                    left = 35 + i*(tile_width + tile_gap)
+                    assert_lines(page, fitz.Rect(left, h-(tile_bottom+45),
+                                                  left+tile_width, h-tile_bottom),
+                                 [label, value], f'{who} summary tile {i+1}')
+
+                images = page.get_image_info(xrefs=True)
+                if len(images) != 2:
+                    raise LayoutError(f'{who}: unexpected image count {len(images)}')
+                verify_image(page, doc, self.header, (39,15,556,87), who + ' school header')
+                px = w - 109
+                verify_image(page, doc, self.signature,
+                             (px-39, h-(57+8+26), px+39, h-(57+8)),
+                             who + ' Head Teacher signature')
+
+                widgets = list(page.widgets() or [])
+                if (len(widgets) != 1 or
+                        widgets[0].field_name != f"class_teacher_comment_roll_{student['roll']}" or
+                        widgets[0].field_value != comment(student['fail_count']) or
+                        (widgets[0].field_flags or 0) & 1):
+                    raise LayoutError(f'{who}: missing, wrong or read-only editable comment')
+
+                for row_index, row in enumerate(student['subjects']):
+                    row_top = 320 + row_index*row_h
+                    values = [str(row_index+1), DISPLAY.get(norm(row['subject']), row['subject']),
+                              fmt(row['full_mark']),
+                              *(fmt(row['components'][key]) for key in FIELDS),
+                              fmt(row['total']), fmt(self.highest[row_index])]
+                    group = self.group(student, row['subject'])
+                    values.extend([group['grade'], fmt(group['gp'])])
+                    for col, value in enumerate(values):
+                        clip = fitz.Rect(xs[col]+1, row_top+.4,
+                                         xs[col+1]-1, row_top+row_h-.4)
+                        words = page.get_text('words', clip=clip)
+                        actual = (' '.join(word[4] for word in words) if col == 1
+                                  else ''.join(word[4] for word in words))
+                        if normalized(actual) != normalized(value):
+                            raise LayoutError(
+                                f'{who}, subject {row_index+1}, column {col}: '
+                                f'expected {value!r}, PDF has {actual!r}')
+                        card_cells += 1
+                values = [sum((row['components'][key] for row in student['subjects']
+                               if row['components'][key] is not None), D(0))
+                          for key in FIELDS]
+                aggregate = [fmt(self.max_full), *(fmt(v) for v in values),
+                             fmt(student['corrected_total']), '-', '-', '-']
+                total_top = 320 + self.count*row_h
+                for col, expected in enumerate(aggregate, start=2):
+                    clip = fitz.Rect(xs[col]+1, total_top+.4,
+                                     xs[col+1]-1, total_top+21.6)
+                    actual = ''.join(word[4] for word in page.get_text('words', clip=clip))
+                    if actual != expected:
+                        raise LayoutError(f'{who} TOTAL MARKS column {col}: '
+                                          f'{actual!r} != {expected!r}')
+                    total_row_cells += 1
+                # Verify the fixed label as well as each computed aggregate.
+                if 'TOTAL MARKS' not in region_lines(
+                        page, fitz.Rect(xs[1], total_top, xs[2], total_top+22)):
+                    raise LayoutError(f'{who}: TOTAL MARKS row label missing')
+
+                table_bottom = head_bottom - self.count*row_h - 22
+                lang_y = table_bottom - 39
+                half = (w - 70) / 2
+                for left, key, title in [
+                        (35, 'bangla', 'BANGLA 1ST + 2ND'),
+                        (35+half, 'english', 'ENGLISH 1ST + 2ND')]:
+                    groups = [g for g in student['groups'] if norm(g['group']) == key]
+                    if len(groups) != 1:
+                        raise LayoutError(f'{who}: invalid {key} group')
+                    group = groups[0]
+                    summary = (f"{fmt(group['mark'])} / {fmt(group['full_mark'])}   |   "
+                               f"Grade {group['grade']}   |   GP {fmt(group['gp'])}")
+                    assert_lines(page, fitz.Rect(left+1, h-(lang_y+31),
+                                                  left+half-1, h-lang_y),
+                                 [title, summary], f'{who} {key} language summary')
+
+                box_y = lang_y - 42
+                grade_labels = [('A+','80-100%'),('A','70-<80%'),('A-','60-<70%'),
+                                ('B','50-<60%'),('C','40-<50%'),('D','33-<40%'),
+                                ('F','Below 33%')]
+                step = (w - 70) / 7
+                for i, item in enumerate(grade_labels):
+                    left = 35+i*step
+                    assert_lines(page, fitz.Rect(left+1,h-(box_y+23),
+                                                  left+step-1,h-box_y),
+                                 list(item), f'{who} grading scale cell {i+1}')
+                footer_text = page.get_text('text', clip=fitz.Rect(25,h-45,w-25,h))
+                for required in (self.footer, f'Sheet {student["section_merit"]} of {self.student_count}',
+                                 f'Class {self.class_name} - {self.section} | {self.year}'):
+                    if normalized(required) not in normalized(footer_text):
+                        raise LayoutError(f'{who}: card footer missing/incorrect: {required}')
+
+        W, H = landscape(A4)
+        if self.count == 10:
+            widths = [33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
         else:
-            remain=W-70-sum([33,30,162,51,43,47]);widths=[33,30,162]+[remain/self.count]*self.count+[51,43,47]
-        xs=[(W-sum(widths))/2]
-        for x in widths:xs.append(xs[-1]+x)
+            remain = W - 70 - sum([33,30,162,51,43,47])
+            widths = [33,30,162] + [remain/self.count]*self.count + [51,43,47]
+        xs = [(W-sum(widths))/2]
+        for value in widths:
+            xs.append(xs[-1] + value)
+        rows_per_page = 21
+        page_count = math.ceil(self.student_count / rows_per_page)
         with fitz.open(merit_pdf) as doc:
-            if len(doc)!=math.ceil(self.student_count/21):raise LayoutError('Merit PDF page count mismatch')
-            for i,s in enumerate(self.students):
-                page=doc[i//21];local=i%21
-                if abs(page.rect.width-W)>.8 or abs(page.rect.height-H)>.8:raise LayoutError('Merit is not A4 landscape')
-                if s['name'] not in page.get_text():raise LayoutError(f'Merit student missing {s["name"]}')
-                top=169+local*18
-                row_values=[str(s['section_merit']),str(s['roll']),s['name'],
-                            *(fmt(row['total']) for row in s['subjects']),
-                            fmt(s['corrected_total']),f"{s['gpa']:.2f}",s['grade']]
-                for col,value in enumerate(row_values):
-                    clip=fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
-                    words=page.get_text('words',clip=clip)
-                    actual=(' '.join(word[4] for word in words) if col==2
-                            else ''.join(word[4] for word in words))
-                    if actual!=value:
-                        raise LayoutError(f'Merit rank {i+1} column {col}: expected {value!r}, got {actual!r}')
-                    merit_all_cells+=1
-                for col in range(3,3+self.count):
-                    clip=fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
-                    words=page.get_text('words',clip=clip)
-                    actual=''.join(x[4] for x in words)
-                    expected=fmt(s['subjects'][col-3]['total'])
-                    if actual!=expected:raise LayoutError(f'Merit row {i+1}, subject {col-2}: {actual!r} vs {expected!r}')
-                    spans=[span for block in page.get_text('dict',clip=clip)['blocks'] if 'lines' in block
-                           for line in block['lines'] for span in line['spans']]
-                    failed=self.group(s,s['subjects'][col-3]['subject'])['grade']=='F'
-                    if len(spans)!=1 or ('Bold' in spans[0]['font'])!=failed:
-                        raise LayoutError(f'Merit bold failure mismatch at rank {i+1} subject {col-2}')
-                    fail_bold+=int(failed);merit_cells+=1
-        return {'students':self.student_count,'card_numeric_cells':card_cells,
-                'total_row_cells':total_row_cells,
-                'merit_all_cells':merit_all_cells,
-                'merit_subject_cells':merit_cells,'bold_failed_marks':fail_bold,
-                'comment_counts':dict(Counter(comment(s['fail_count']) for s in self.students))}
+            if len(doc) != page_count:
+                raise LayoutError('Merit PDF page count mismatch')
+            for pageno, page in enumerate(doc, 1):
+                if abs(page.rect.width-W) > .8 or abs(page.rect.height-H) > .8:
+                    raise LayoutError(f'Merit page {pageno}: not A4 landscape')
+                who = f'Merit page {pageno}'
+                head = normalized(page.get_text('text', clip=fitz.Rect(503,16,W-27,90)))
+                for required in (
+                    f'FINAL EXAMINATION {self.year}', 'SECTION MERIT LIST',
+                    f'Class {self.class_name}  |  {self.section} Section'):
+                    if normalized(required) not in head:
+                        raise LayoutError(f'{who}: header incorrect: {required}')
+                passed = sum(s['pass'] for s in self.students)
+                summaries = [('STUDENTS',str(self.student_count)),
+                             ('PASSED',f'{passed} ({passed*100/self.student_count:.2f}%)'),
+                             ('FAILED',f'{self.student_count-passed} ({(self.student_count-passed)*100/self.student_count:.2f}%)'),
+                             ('FULL MARKS',fmt(self.max_full))]
+                width = (W-64)/4
+                for i,(label,value) in enumerate(summaries):
+                    left = 32+i*width
+                    assert_lines(page, fitz.Rect(left+1,98,left+width-9,130),
+                                 [label,value], f'{who} statistics tile {i+1}')
+                footer = normalized(page.get_text('text',clip=fitz.Rect(25,H-49,W-25,H)))
+                requirements = [
+                    f'Page {pageno} of {page_count}',
+                    'Bold mark = failed subject group. Bangla/English 1st+2nd papers graded together.',
+                    self.footer, *self.merit_legend]
+                for item in requirements:
+                    if normalized(item) not in footer:
+                        raise LayoutError(f'{who}: footer/legend incorrect: {item}')
+                # Actual vector underlines, not merely a bold-font proxy.
+                underlines = []
+                for drawing in page.get_drawings():
+                    for item in drawing['items']:
+                        if item[0] == 'l':
+                            first, last = item[1], item[2]
+                            if abs(first.y-last.y) < .12:
+                                underlines.append((first.x,last.x,first.y,drawing.get('width') or 0))
+                for local, student in enumerate(
+                    self.students[(pageno-1)*rows_per_page:pageno*rows_per_page]):
+                    rank = (pageno-1)*rows_per_page+local+1
+                    top = 169+local*18
+                    row = [str(student['section_merit']),str(student['roll']),student['name'],
+                           *(fmt(part['total']) for part in student['subjects']),
+                           fmt(student['corrected_total']),f"{student['gpa']:.2f}",
+                           student['grade']]
+                    for col, expected in enumerate(row):
+                        clip = fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
+                        words = page.get_text('words',clip=clip)
+                        actual = (' '.join(word[4] for word in words) if col == 2
+                                  else ''.join(word[4] for word in words))
+                        if normalized(actual) != normalized(expected):
+                            raise LayoutError(f'Merit rank {rank} column {col}: '
+                                              f'expected {expected!r}, got {actual!r}')
+                        merit_all_cells += 1
+                    for col in range(3,3+self.count):
+                        paper = student['subjects'][col-3]
+                        failed = self.group(student,paper['subject'])['grade']=='F'
+                        clip = fitz.Rect(xs[col]+1,top+.5,xs[col+1]-1,top+17.5)
+                        spans = [
+                            span for block in page.get_text('dict',clip=clip)['blocks']
+                            if 'lines' in block for line in block['lines']
+                            for span in line['spans']]
+                        if len(spans)!=1 or ('Bold' in spans[0]['font'])!=failed:
+                            raise LayoutError(f'Merit rank {rank}: wrong bold state column {col}')
+                        # PDF underline was drawn at reportlab row baseline +3.1.
+                        bottom = (H-143)-26-(local+1)*18
+                        y = H-(bottom+3.1)
+                        x1, x2 = xs[col]+10, xs[col+1]-10
+                        underlined = any(
+                            abs(line[0]-x1)<.8 and abs(line[1]-x2)<.8
+                            and abs(line[2]-y)<.8 and .3<=line[3]<=.9
+                            for line in underlines)
+                        if underlined != failed:
+                            raise LayoutError(f'Merit rank {rank}: wrong underline column {col}')
+                        fail_bold += int(failed)
+                        merit_cells += 1
+
+        return {
+            'students': self.student_count,
+            'card_numeric_cells': card_cells,
+            'total_row_cells': total_row_cells,
+            'merit_all_cells': merit_all_cells,
+            'merit_subject_cells': merit_cells,
+            'bold_failed_marks': fail_bold,
+            'comment_counts': dict(Counter(comment(s['fail_count']) for s in self.students)),
+            'verification': 'numeric, text, grade, original image pixels+mask, editable forms, vector underlines',
+        }

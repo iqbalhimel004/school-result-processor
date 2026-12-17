@@ -192,10 +192,17 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
 
 def main() -> int:
     parser = argparse.ArgumentParser(description='Batch process multiple sections; locally stored student files only')
+    parser.add_argument('--legacy-preview', action='store_true',
+                        help='Explicit opt-in: legacy preview PDFs differ from approved final A4 design')
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--no-pdf', action='store_true')
     args = parser.parse_args()
+    if not args.legacy_preview:
+        print('BLOCKED: This legacy batch exports nonfinal preview design only; '
+              'use school_result_processor.finalize_section for two-source final A4 PDFs. '
+              'Pass --legacy-preview only for an intentionally nonfinal batch.')
+        return 2
     try:
         print(json.dumps(process_manifest(args.manifest, args.output, not args.no_pdf), indent=2))
     except (PolicyError, AuditMismatch, OSError, ValueError, KeyError) as exc:

@@ -65,7 +65,7 @@ def test_synthetic_final_layout_all_cells_and_comments(tmp_path):
     engine.cards(cards);engine.merit(merit)
     info=engine.verify(cards,merit)
     assert info['students']==3
-    assert info['card_numeric_cells']==270
+    assert info['card_numeric_cells']==297  # all 11 columns, including Subject Name
     assert info['merit_subject_cells']==27
     assert info['merit_all_cells']==3*(3+9+3)
     assert info['total_row_cells']==3*9

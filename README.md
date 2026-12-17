@@ -22,6 +22,10 @@ Read **[AGENTS.md](AGENTS.md)** first, then the [complete new-chat handoff](docs
 
 Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The authorized Head Teacher signature supplied by the school is **permanently bundled as one verified PNG asset in this private GitHub repository** so it is automatically inserted on every Result Card; no repeated signature file is required. See [SECURITY.md](SECURITY.md).
 
+## Independent audit remediation status
+
+An independent Antigravity forensic audit dated December 17, 2026 found a CRITICAL real Shapla extraction failure in previous main and 13/24 accepted deliberate PDF corruptions. Read [the audit remediation record](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). The repair is being developed separately; do not assume earlier published PDFs or the unmodified original CLI are proof of future reliability.
+
 ## Quick start on Windows
 
 Install Python 3.10 or newer and Lato Regular/Bold fonts on the PC. In PowerShell in the repository:
@@ -33,7 +37,7 @@ py -m pytest -q
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\shapla-result-card.pdf" --merit "C:\SchoolPrivate\shapla.pdf" --output "C:\SchoolPrivate\results\shapla-final"
 ~~~
 
-The authorized bundled signature is used automatically. Only if changing the signer, optionally pass --signature or set SCHOOL_RESULT_SIGNATURE. Set --year when using another year. If fonts are not auto-detected, pass --font-regular and --font-bold with their installed local TTF paths. **Do not commit or distribute font binaries.**
+The authorized bundled signature is used automatically. Only if changing the signer, optionally pass --signature or set SCHOOL_RESULT_SIGNATURE. The exam year is now extracted from every ORIGINAL Result Card. Optional --year is a strict consistency check; mismatches BLOCK output. If fonts are not auto-detected, pass --font-regular and --font-bold with their installed local TTF paths. **Do not commit or distribute font binaries.**
 
 An unfamiliar subject roster requires a school-reviewed profile with caps and one short_label per subject. Create an **unapproved draft** with:
 
@@ -67,7 +71,7 @@ Automatic comment: 0 fails PASS; 1 fail FAILED (PROMOTED); 2 fails FAILED (SPECI
 - **Synthetic tests:** other Class 6-8 subject rosters, comment variations, failed-score bold logic, source-geometry rejection.
 - **Not guaranteed:** any arbitrary PDF scan/layout, different school logo artwork, real Class Six/Seven card formats not yet provided. Such inputs require validated adapters and school-reviewed profiles. Do not silently substitute a grade/cap.
 - **Not included:** Class Nine, student QR, photo, Class Merit across missing sections, database changes.
-- **Other legacy commands:** the older single-PDF preview and multi-section batch interfaces remain available; **use finalize_section for the approved two-PDF final A4 design**.
+- **Other legacy commands:** older single-PDF CSV preview and multi-section batch preview tools remain available **only with explicit --legacy-preview**. They do NOT produce the approved final design; always use finalize_section for two-original-PDF A4 output.
 
 The authorized genuine Head Teacher signature is now included in the installable package and automatically used if no override is configured. The installer verifies that this asset is packaged; the script never generates a substitute signature.
 

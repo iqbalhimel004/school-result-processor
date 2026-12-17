@@ -18,8 +18,15 @@ SUBJECT_COLUMNS = {
 }
 
 
-def _metadata(words, label: str) -> str:
-    labels = [w for w in words if w[4] == label and 425 < w[0] < 535 and w[1] < 170]
+def _metadata(words, label: str, label_x: float | None = None) -> str:
+    """Anchor all metadata labels to the actual ID column, not a wide x range.
+
+    In genuine long-name Shapla cards the metadata table shifts left, and
+    the value 'Bangla Medium' contains a second word 'Medium' inside the
+    previous wide x window. Only the label aligned with ID is authoritative.
+    """
+    labels = [w for w in words if w[4] == label and 425 < w[0] < 535 and w[1] < 170
+              and (label_x is None or abs(w[0] - label_x) <= 2.0)]
     if len(labels) != 1:
         raise PolicyError(f"Expected exactly one {label!r} metadata label, found {len(labels)}")
     match = labels[0]
@@ -45,7 +52,17 @@ def extract_page(page, page_number: int) -> dict:
     words = page.get_text('words')
     if not words or page.rect.width < 780 or page.rect.width > 810:
         raise PolicyError(f'Page {page_number}: not the expected native-text landscape card')
-    meta = {k.lower(): _metadata(words, k) for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
+    id_labels = [w for w in words if w[4] == 'ID' and 425 < w[0] < 535 and w[1] < 170]
+    if len(id_labels) != 1:
+        raise PolicyError(f'Page {page_number}: expected a unique ID metadata label, got {len(id_labels)}')
+    anchor = id_labels[0][0]
+    meta = {k.lower(): _metadata(words, k, anchor)
+            for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
+    years = set(re.findall(r'\bFinal\s+(?:Exam|Examination)\s+((?:19|20)\d{2})\b',
+                           page.get_text(), flags=re.I))
+    if len(years) != 1:
+        raise PolicyError(f'Page {page_number}: cannot uniquely determine source exam year: {sorted(years)}')
+    exam_year = next(iter(years))
     try:
         meta['roll'] = int(meta['roll'])
     except ValueError as e:
@@ -95,7 +112,8 @@ def extract_page(page, page_number: int) -> dict:
     if original_grand != sum((r['original_total'] for r in subjects), D('0')):
         raise PolicyError(f'Page {page_number}: printed Grand Total does not equal subject sums')
     return {'id': meta['id'], 'name': meta['name'], 'roll': meta['roll'],
-            'class': meta['class'], 'section': meta['section'], 'medium': meta['medium'], 'shift': meta['shift'], 'source_page': page_number,
+            'class': meta['class'], 'section': meta['section'], 'medium': meta['medium'], 'shift': meta['shift'],
+            'exam_year': exam_year, 'source_page': page_number,
             'source_gpa': original_gpa, 'source_grand_total': original_grand,
             'subjects': subjects}
 

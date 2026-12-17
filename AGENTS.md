@@ -2,6 +2,10 @@
 
 **Purpose:** This root file is the persistent handoff for a new ChatGPT conversation, Gemini/Antigravity, Codex, GitHub Copilot, and any developer. Always read this file FIRST. The user should not have to repeat decisions from the earlier 2026 result-processing conversation.
 
+## December 17, 2026 independent FAIL audit (MANDATORY)
+
+Read [docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md) before claiming readiness. Main SHA 26b7c63 failed real Shapla extraction; remediation PR must pass full real-source and mutation re-audit. Passing CI alone is NOT sufficient.
+
 ## Mandatory read order
 
 1. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
@@ -34,7 +38,7 @@
 ```powershell
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\cards.pdf" --merit "C:\SchoolPrivate\merit.pdf" --output "C:\SchoolPrivate\output-new"
 ```
-No `--signature` needed; approved signature ships in `src/school_result_processor/assets/headteacher_signature.png`. Use `--year YYYY` if exam year differs from 2026. Require Lato fonts locally. Use `--profile` when the source subject list/components differ from the reviewed built-in Shapla profile.
+No `--signature` needed; approved signature ships in `src/school_result_processor/assets/headteacher_signature.png`. The year is auto-read from the source originals; optional `--year YYYY` must MATCH and cannot silently override it. Require Lato fonts locally. Use `--profile` when the source subject list/components differ from the reviewed built-in Shapla profile.
 
 **Other entrypoints:** `school_result_processor.profile_inspect` creates an intentionally UNAPPROVED profile draft; `school_result_processor.batch` is an older multi-section preview/CSV workflow with different PDF design and does **NOT** replace `finalize_section`.
 
@@ -42,7 +46,7 @@ No `--signature` needed; approved signature ships in `src/school_result_processo
 
 ## Evidence and testing
 
-- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Last baseline after v0.4.2 signature integration: **59 tests passed** under Python 3.11/3.12 GitHub Actions; rerun on any change.
+- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Last baseline after v0.4.2 signature integration: **63 tests passed at audited v0.4.2 main SHA 26b7c63 (historical baseline)** under Python 3.11/3.12 GitHub Actions; rerun on any change.
 - The source two-PDF and full final-PDF regression was proven for **Class Eight/Shapla** (84 students, 10 papers, 800 possible marks; original pass/fail 37/47, corrected 40/44). A previous external audit caught two exact-tie misorderings; final rank logic corrected.
 - Final verified Shapla 84-page PDF + 4-page merit checks: 8,400 card body cells + 756 card total-row cells + 1,344 merit row cells = **10,500 PDF field/cell checks**, plus 156 failed-group paper score bold checks. These counts are for that validated dataset, NOT for any future class.
 - No claim of 100% support for arbitrary scans, unknown original PDF geometry, new school branding, Class 6/7 untested real profiles, or future Class Nine. Fail clearly and develop a verified adapter rather than inventing data.
