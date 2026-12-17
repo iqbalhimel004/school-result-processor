@@ -28,3 +28,7 @@ private_assets/
 *.webp
 *.tif
 *.tiff
+
+# School explicitly authorized a permanent embedded signature asset.
+!src/school_result_processor/assets/
+!src/school_result_processor/assets/headteacher_signature.png

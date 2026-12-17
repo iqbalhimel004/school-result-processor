@@ -2,11 +2,11 @@
 
 A private, offline, deterministic Python system for correcting examination results from **two original school PDFs per section** and producing the user-approved **A4 black-and-white final PDFs**.
 
-**Version 0.4.0 - Exact Shapla design contract:** [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md).
+**Version 0.4.2 - Exact Shapla design contract:** [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md).
 
 ## Do not commit student information
 
-Keep student IDs, names, marks, exam PDFs, result cards, signatures and outputs locally. Even this private GitHub repository is for **code and synthetic tests only**. The supplied principal signature is read from a private local path; it is not bundled or published. See [SECURITY.md](SECURITY.md).
+Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The authorized Head Teacher signature supplied by the school is **permanently bundled as one verified PNG asset in this private GitHub repository** so it is automatically inserted on every Result Card; no repeated signature file is required. See [SECURITY.md](SECURITY.md).
 
 ## Quick start on Windows
 
@@ -16,12 +16,10 @@ Install Python 3.10 or newer and Lato Regular/Bold fonts on the PC. In PowerShel
 py -m pip install -e ".[test]"
 py -m pytest -q
 
-$env:SCHOOL_RESULT_SIGNATURE = "C:\SchoolPrivate\assets\headteacher_signature.png"
-
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\shapla-result-card.pdf" --merit "C:\SchoolPrivate\shapla.pdf" --output "C:\SchoolPrivate\results\shapla-final"
 ~~~
 
-You can instead pass --signature. Set --year when using another year. If fonts are not auto-detected, pass --font-regular and --font-bold with their installed local TTF paths. **Do not commit or distribute font binaries.**
+The authorized bundled signature is used automatically. Only if changing the signer, optionally pass --signature or set SCHOOL_RESULT_SIGNATURE. Set --year when using another year. If fonts are not auto-detected, pass --font-regular and --font-bold with their installed local TTF paths. **Do not commit or distribute font binaries.**
 
 An unfamiliar subject roster requires a school-reviewed profile with caps and one short_label per subject. Create an **unapproved draft** with:
 
@@ -57,6 +55,6 @@ Automatic comment: 0 fails PASS; 1 fail FAILED (PROMOTED); 2 fails FAILED (SPECI
 - **Not included:** Class Nine, student QR, photo, Class Merit across missing sections, database changes.
 - **Other legacy commands:** the older single-PDF preview and multi-section batch interfaces remain available; **use finalize_section for the approved two-PDF final A4 design**.
 
-The genuine signature is inserted only when its private authorized image path is supplied. The script never creates a substitute signature.
+The authorized genuine Head Teacher signature is now included in the installable package and automatically used if no override is configured. The installer verifies that this asset is packaged; the script never generates a substitute signature.
 
 The Result Card's Medium and Shift are extracted from the ORIGINAL source PDF and must be consistent across all students in a section. The script refuses missing or inconsistent fields; it never assumes a Day Shift.

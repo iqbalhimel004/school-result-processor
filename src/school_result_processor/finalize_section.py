@@ -8,6 +8,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+BUNDLED_SIGNATURE = Path(__file__).resolve().parent / 'assets' / 'headteacher_signature.png'
+
 from .component_caps import load_profile, verify_component_caps
 from .extract_cards import extract_pdf
 from .independent_audit import audit_arithmetic
@@ -26,14 +28,17 @@ def _fonts(regular: Path | None, bold: Path | None) -> tuple[Path,Path]:
     return Path(r),Path(b)
 
 
-def finalize(cards: Path, merit: Path, signature: Path, output: Path,
+def finalize(cards: Path, merit: Path, signature: Path | None, output: Path,
              profile: Path | None=None, regular_font: Path | None=None,
              bold_font: Path | None=None, exam_year: str='2026') -> dict:
     """Validate BOTH originals and calculation, stage outputs atomically, verify all PDF cells."""
     if not cards.is_file() or not merit.is_file():
         raise PolicyError('Both original Result Card and Merit List PDFs are mandatory')
+    signature = (Path(signature) if signature is not None else
+                 Path(os.environ['SCHOOL_RESULT_SIGNATURE']) if os.environ.get('SCHOOL_RESULT_SIGNATURE')
+                 else BUNDLED_SIGNATURE)
     if not signature.is_file():
-        raise PolicyError('Authorized genuine principal signature file is mandatory')
+        raise PolicyError(f'Principal signature missing: {signature}')
     if output.exists():
         raise PolicyError(f'Refusing to overwrite existing output: {output}')
     original=extract_pdf(cards)
@@ -85,7 +90,7 @@ def finalize(cards: Path, merit: Path, signature: Path, output: Path,
               'source_merit_audit':cross_check,'component_caps_checked':caps_checked,
               'reconstructed_arithmetic_audit':audit,'rendered_pdf_audit':pdf_check,
               'class_merit':'NOT_INCLUDED_SECTIONS_ONLY',
-              'signature_source':'user-authorized local asset; NOT committed to repository'}
+              'signature_source':('bundled asset' if signature.resolve() == BUNDLED_SIGNATURE.resolve() else 'explicit authorized override')}
         (base/'verification.json').write_text(json.dumps(info,ensure_ascii=False,indent=2),encoding='utf-8')
         base.replace(output)
         return info
@@ -95,17 +100,14 @@ def main() -> int:
     parser=argparse.ArgumentParser(description='Reproducible A4 result PDFs from two original Class 6-8 PDFs')
     parser.add_argument('--cards',type=Path,required=True,help='Original individual Result Cards PDF')
     parser.add_argument('--merit',type=Path,required=True,help='Original Merit List PDF')
-    parser.add_argument('--signature',type=Path,help='Private authorized principal signature image')
+    parser.add_argument('--signature',type=Path,help='Optional signature override; bundled school signature used by default')
     parser.add_argument('--output',type=Path,required=True,help='Fresh private output directory')
     parser.add_argument('--profile',type=Path,help='Reviewed component cap and subject profile JSON')
     parser.add_argument('--font-regular',type=Path)
     parser.add_argument('--font-bold',type=Path)
     parser.add_argument('--year',default='2026')
     args=parser.parse_args()
-    sign=args.signature or (Path(os.environ['SCHOOL_RESULT_SIGNATURE']) if os.environ.get('SCHOOL_RESULT_SIGNATURE') else None)
-    if sign is None:
-        print('BLOCKED: Pass --signature or set SCHOOL_RESULT_SIGNATURE to authorized signature file')
-        return 2
+    sign=args.signature
     try:
         print(json.dumps(finalize(args.cards,args.merit,sign,args.output,args.profile,
                                   args.font_regular,args.font_bold,args.year),ensure_ascii=False,indent=2))

@@ -1,6 +1,6 @@
 # Final A4 Result Contract - Classes Six, Seven and Eight
 
-Version 0.4.0. Reference: the user-approved black-and-white Class Eight/Shapla December 2026 Result Card and Section Merit List.
+Version 0.4.2. Reference: the user-approved black-and-white Class Eight/Shapla December 2026 Result Card and Section Merit List.
 
 **This document is normative for any AI, IDE or script using the repository.** Do not invent marks, students, grading, design elements, Class Merit, QR codes, photographs, or signatures. If a source PDF uses an unfamiliar geometry or subject profile, STOP and request source-format verification.
 
@@ -8,7 +8,7 @@ Version 0.4.0. Reference: the user-approved black-and-white Class Eight/Shapla D
 
 For EACH section supply two original, native-text school-software PDFs: (1) individual Result Cards (one source page per student), and (2) the original Section Merit List. Recalculate from these originals; never adopt an earlier corrected CSV as source.
 
-Set one private local authentic Head Teacher signature image, either by --signature or by environment variable SCHOOL_RESULT_SIGNATURE. The black transparent school letterhead is extracted directly from the original Result Card PDF. The signature and all source files remain OUTSIDE GitHub.
+The school-authorized real Head Teacher signature is permanently bundled in src/school_result_processor/assets/headteacher_signature.png and used automatically on every card. No --signature or environment variable is required. An optional --signature argument or SCHOOL_RESULT_SIGNATURE may override it. The black transparent school letterhead is extracted directly from the original Result Card PDF. The user expressly authorized retaining this Head Teacher signature in the PRIVATE code repository. Original school PDFs and student records remain outside GitHub.
 
 Install Python 3.10+, the repository package, Lato Regular and Lato Bold TTF locally. Do not commit font files.
 
@@ -17,7 +17,6 @@ Example Windows PowerShell:
 ~~~powershell
 py -m pip install -e ".[test]"
 py -m pytest -q
-$env:SCHOOL_RESULT_SIGNATURE = "C:\SchoolPrivate\assets\headteacher_signature.png"
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\class8\shapla-result-card.pdf" --merit "C:\SchoolPrivate\class8\shapla.pdf" --output "C:\SchoolPrivate\output\shapla-final"
 ~~~
 
