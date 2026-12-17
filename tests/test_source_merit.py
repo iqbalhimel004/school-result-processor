@@ -36,5 +36,5 @@ def test_mismatched_original_merit_mark_blocks(tmp_path):
     card = synthetic_student('SYN001', 'Synthetic One', 'One')
     path = tmp_path / 'synthetic-tampered.pdf'
     make_pdf(path, card, tamper=True)
-    with pytest.raises(PolicyError, match='subject marks mismatch'):
+    with pytest.raises(PolicyError, match='subject-mark mismatch'):
         verify_original_merit(path, [card])
