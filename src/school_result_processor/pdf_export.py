@@ -128,7 +128,7 @@ def export_cards_pdf(path: Path, results: list[dict], class_name: str, section: 
         for index, s in enumerate(r['subjects'], 1):
             name = s['subject']
             lname = name.lower()
-            group_name = 'bangla' if lname.startswith('bangla') else ('english' if lname.startswith('english') else name)
+            group_name = 'bangla' if lname.startswith(('bangla 1st', 'bangla 2nd')) else ('english' if lname.startswith(('english 1st', 'english 2nd')) else name)
             g = group_data[group_name.lower()]
             row = [str(index), Paragraph(escape(name), cell_style),
                    _fmt(s['full_mark']), *[_fmt(s['components'].get(k)) for k in ('cq','mcq','practical','assessment')],
