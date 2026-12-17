@@ -253,3 +253,124 @@ class FinalA4Design:
             self.line(c,xx,y+43,xx+tw,y+43,3,INK)
             self.text(c,xx+10,y+27,label,7.3,True)
             self.text(c,xx+10,y+9,value,13.0 if i else 12.4,True,maxw=tw-18,minsize=9.0)
+        top=h-288
+        widths=[23,160,31,37,38,38,32,42,44,40,38]
+        widths[1]=full-sum(widths)+widths[1]
+        if widths[1]<120:raise LayoutError('Subject column too narrow')
+        xs=[x]
+        for width in widths:xs.append(xs[-1]+width)
+        head_h=32
+        row_h=min(24.0,244.0/self.count)
+        if row_h<19.0:raise LayoutError('Too many subject rows for legible A4 card')
+        head_bottom=top-head_h
+        self.box(c,x,head_bottom,full,head_h,WHITE,INK,.9)
+        for i,label in enumerate(('No.','Subject','Full','CQ','MCQ','Pract.','CA','Total','Highest','Grade','GP')):
+            self.text(c,(xs[i]+xs[i+1])/2,head_bottom+12,label,7.8 if i!=1 else 8.4,True,'center',maxw=widths[i]-2)
+        for i,subject in enumerate(s['subjects']):
+            bottom=head_bottom-(i+1)*row_h
+            if i%2==0:
+                self.box(c,x,bottom,full,row_h,LIGHT,LIGHT,0)
+            values=[str(i+1),DISPLAY.get(norm(subject['subject']),subject['subject']),fmt(subject['full_mark']),
+                    *(fmt(subject['components'][field]) for field in FIELDS),
+                    fmt(subject['total']),fmt(self.highest[i])]
+            group=self.group(s,subject['subject'])
+            values += [group['grade'],fmt(group['gp'])]
+            self.text(c,(xs[0]+xs[1])/2,bottom+row_h/2-3,values[0],8.1,align='center')
+            words=self.wrapped(values[1],widths[1]-9,8.2)
+            for index,line in enumerate(words):
+                y0=bottom+row_h/2-3+(4.5 if len(words)==2 else 0)-10*index
+                self.text(c,xs[1]+5,y0,line,8.2)
+            for j,value in enumerate(values[2:],start=2):
+                self.text(c,(xs[j]+xs[j+1])/2,bottom+row_h/2-3,value,
+                          9 if j in (7,9) else 8.4,j in (7,9),'center',maxw=widths[j]-4,minsize=7.2)
+            self.line(c,x,bottom,xs[-1],bottom,.48)
+        bottom=head_bottom-len(s['subjects'])*row_h
+        values=[sum((r['components'][field] for r in s['subjects'] if r['components'][field] is not None),D(0)) for field in FIELDS]
+        if sum(values,D(0))!=s['corrected_total']:
+            raise LayoutError('Component sums do not match Grand Total')
+        total_bottom=bottom-22
+        self.box(c,x,total_bottom,full,22,WHITE,INK,.65)
+        self.text(c,xs[1]+5,total_bottom+7.2,'TOTAL MARKS',8.6,True)
+        value_row=[fmt(self.max_full),*(fmt(v) for v in values),fmt(s['corrected_total']),'-','-','-']
+        for j,value in enumerate(value_row,start=2):
+            self.text(c,(xs[j]+xs[j+1])/2,total_bottom+7.2,value,8.9,True,'center',maxw=widths[j]-3,minsize=7.1)
+        for i,px in enumerate(xs):
+            if i in (0,len(xs)-1,2,7,8,9):self.line(c,px,total_bottom,px,top,.5)
+        self.card_bottom(c,s,total_bottom)
+
+    def card_bottom(self,c,s,table_bottom):
+        w,h=A4
+        x=35;right=w-35;full=right-x
+        lang_y=table_bottom-39
+        if lang_y<200:raise LayoutError('Not enough vertical space for all card details')
+        self.box(c,x,lang_y,full,31,WHITE,INK,.7,r=3)
+        mid=x+full/2
+        self.line(c,mid,lang_y+5,mid,lang_y+26,.45,INK)
+        for left,title,key in ((x,'BANGLA 1ST + 2ND','bangla'),(mid,'ENGLISH 1ST + 2ND','english')):
+            groups=[g for g in s['groups'] if norm(g['group'])==key]
+            if len(groups)!=1:raise LayoutError(f'Missing language group: {key}')
+            g=groups[0]
+            self.text(c,left+10,lang_y+19,title,7.3,True)
+            self.text(c,left+10,lang_y+6,f"{fmt(g['mark'])} / {fmt(g['full_mark'])}   |   Grade {g['grade']}   |   GP {fmt(g['gp'])}",9,True,maxw=full/2-20)
+        title_y=lang_y-12
+        self.text(c,x,title_y,'GRADING SCALE  (PERCENTAGE)',7.9,True)
+        box_y=title_y-30
+        labels=[('A+','80-100%'),('A','70-<80%'),('A-','60-<70%'),
+                ('B','50-<60%'),('C','40-<50%'),('D','33-<40%'),('F','Below 33%')]
+        self.box(c,x,box_y,full,23,WHITE,INK,.65)
+        step=full/7
+        for i,(label,boundary) in enumerate(labels):
+            mid=x+(i+.5)*step
+            if i:self.line(c,x+i*step,box_y,x+i*step,box_y+23,.45,INK)
+            self.text(c,mid,box_y+12,label,8.8,True,'center')
+            self.text(c,mid,box_y+3,boundary,7.2,align='center')
+        self.text(c,x,box_y-12,'CQ, MCQ, Practical and CA are adjusted marks. Bangla/English grades combine both papers.',7.0,maxw=full)
+        # Final approved one-line highlighted Comment box. Editable textfield with value.
+        y=108; hh=46
+        self.box(c,x,y,full,hh,colors.HexColor('#F6F6F6'),INK,.85,r=0)
+        self.box(c,x,y,5,hh,INK,INK,.0)
+        self.text(c,49,127,'Comment (By Class Teacher):',10.5,True)
+        self.line(c,217,117,217,145,.65,colors.HexColor('#8C8C8C'))
+        c.acroForm.textfield(name=f"class_teacher_comment_roll_{s['roll']}",
+            tooltip=f"Class teacher comment for roll {s['roll']}",
+            value=comment(s['fail_count']),x=228,y=115,width=321,height=30,
+            borderWidth=0,fillColor=colors.HexColor('#F6F6F6'),textColor=INK,
+            fontName='Helvetica',fontSize=11 if s['fail_count']==2 else 12,
+            annotationFlags='print',forceBorder=False,maxlen=110)
+        sign_y=57
+        for xx,label in ((108,'Class Teacher'),(w/2,'Guardian'),(w-109,'Head Teacher')):
+            self.line(c,xx-66,sign_y,xx+66,sign_y,.8,INK)
+            self.text(c,xx,sign_y-15,label,8.5,align='center')
+        principal_x=w-109
+        c.drawImage(self.signature,principal_x-39,sign_y+8,78,26,mask='auto')
+        self.line(c,x,27,right,27,.42,INK)
+        self.text(c,x,15,f'Class {self.class_name} - {self.section} | {self.year}',7.1)
+        self.text(c,w/2,15,self.footer,7.2,align='center')
+        self.text(c,right,15,f"Sheet {s['section_merit']} of {self.student_count}",7.3,align='right')
+
+    def merit_header(self,c,w,h,page,pages):
+        c.drawImage(self.header,32,h-73,444,62,mask='auto')
+        self.text(c,506,h-39,f'FINAL EXAMINATION {self.year}',13.6,True,maxw=w-538)
+        self.text(c,506,h-61,'SECTION MERIT LIST',12,True)
+        self.text(c,506,h-78,f'Class {self.class_name}  |  {self.section} Section',9.2,maxw=w-538)
+        self.line(c,32,h-87,w-32,h-87,1,INK)
+        passed=sum(s['pass'] for s in self.students)
+        labels=[('STUDENTS',str(self.student_count)),('PASSED',f'{passed} ({passed*100/self.student_count:.2f}%)'),
+                ('FAILED',f'{self.student_count-passed} ({(self.student_count-passed)*100/self.student_count:.2f}%)'),
+                ('FULL MARKS',fmt(self.max_full))]
+        step=(w-64)/4
+        for i,(label,value) in enumerate(labels):
+            left=32+i*step
+            self.box(c,left,h-130,step-8,32,WHITE,HAIR,r=5)
+            self.text(c,left+11,h-111,label,7,True)
+            self.text(c,left+11,h-125,value,10.3,True)
+        self.text(c,w-32,30,f'Page {page} of {pages}',8.1,align='right')
+        self.text(c,32,30,'BN1/2 = Bangla  |  EN1/2 = English  |  BGS = Bangladesh & Global Studies',7.7)
+        self.text(c,32,43,'Bold mark = failed subject group. Bangla/English 1st+2nd papers graded together.',7.5)
+        self.text(c,w/2,15,self.footer,7.4,align='center')
+
+    def merit(self,path: Path):
+        w,h=landscape(A4)
+        n=self.count
+        if n==10:
+            widths=[33,30,162,39,39,39,39,40,40,40,38,35,38,51,43,47]
