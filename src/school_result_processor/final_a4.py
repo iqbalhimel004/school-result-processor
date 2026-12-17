@@ -459,7 +459,14 @@ class FinalA4Design:
                      *(fmt(x['total']) for x in s['subjects']),fmt(s['corrected_total']),f"{s['gpa']:.2f}",s['grade']]
                 for col,value in enumerate(row):
                     if col==2:
-                        self.text(c,xs[col]+6,bottom+5.3,value,8.6,maxw=widths[col]-10,minsize=7.7)
+                        if stringWidth(value,self.font,8.6) <= widths[col]-10:
+                            self.text(c,xs[col]+6,bottom+5.3,value,8.6,maxw=widths[col]-10,minsize=7.7)
+                        else:
+                            # 18pt row admits two legible 7.7pt baselines for long names.
+                            lines = self.wrapped(value,widths[col]-10,7.7)
+                            for line_index,segment in enumerate(lines):
+                                baseline = bottom+9.6-(7.1*line_index) if len(lines)==2 else bottom+5.3
+                                self.text(c,xs[col]+6,baseline,segment,7.7,maxw=widths[col]-10,minsize=7.7)
                     elif 3<=col<3+n:
                         failed=self.group(s,s['subjects'][col-3]['subject'])['grade']=='F'
                         self.text(c,(xs[col]+xs[col+1])/2,bottom+5.3,value,9.4 if failed else 8.6,failed,'center',widths[col]-3,7.7)
