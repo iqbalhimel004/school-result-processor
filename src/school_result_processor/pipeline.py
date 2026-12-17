@@ -59,8 +59,8 @@ def recalculate(students: list[dict]) -> tuple[list[dict], list[dict]]:
             'gpa': gpa, 'grade': f'F{fail_count}' if fail_count else overall_letter(gpa), 'fail_count': fail_count,
             'pass': fail_count == 0, 'subjects': subjects, 'groups': groups,
         })
-    # Stable tie breaker = original PDF page order; source cards are in original merit order.
-    processed.sort(key=lambda r: (-r['gpa'], -r['corrected_total'], r['source_page']))
+    # Tie breaker verified against original Shapla Merit List: smaller Roll first.
+    processed.sort(key=lambda r: (-r['gpa'], -r['corrected_total'], r['roll']))
     for index, student in enumerate(processed, start=1):
         student['section_merit'] = index
         student['class_merit'] = None  # Other sections unavailable: never invent.
