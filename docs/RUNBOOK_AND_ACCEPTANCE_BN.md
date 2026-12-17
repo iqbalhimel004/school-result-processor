@@ -16,7 +16,7 @@ py -m pytest -q
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\cards.pdf" --merit "C:\SchoolPrivate\merit.pdf" --output "C:\SchoolPrivate\new-output"
 ~~~
 
-ডিফল্ট year 2026। অন্য বছরের ক্ষেত্রে --year YYYY দিন। Lato Regular/Bold স্থানীয়ভাবে ইনস্টল থাকতে হবে বা --font-regular/--font-bold পথ দিতে হবে। Output directory আগে থেকে থাকবে না। --signature সাধারণত প্রয়োজন নেই।
+Year প্রতিটি মূল Result Card থেকে স্বয়ংক্রিয়ভাবে পড়া হবে; --year YYYY দিলে সেটি মূল বছরের সঙ্গে না মিললে output BLOCK হবে। Lato Regular/Bold স্থানীয়ভাবে ইনস্টল থাকতে হবে বা --font-regular/--font-bold পথ দিতে হবে। Output directory আগে থেকে থাকবে না। --signature সাধারণত প্রয়োজন নেই।
 
 ## ৩. ভিন্ন subject structure/profile
 
@@ -50,7 +50,7 @@ A4 Landscape; ২১ জন/পৃষ্ঠা; school header, ছাত্র�
 
 ১. মূল দুই PDF cross-check। ২. Component maxima ও subject/grand totals। ৩. Group grades, GPA, result, comment, Merit। ৪. নতুন PDF থেকে প্রত্যেক numeric cell, Section Merit, total row, Grade/GPA, comments, bold failed-group score, A4 size পুনরায় পড়া। ৫. প্রথম-মাঝের-শেষ পৃষ্ঠা render করে লোগো, স্বাক্ষর, line wrapping, font, spacing, clipping, B&W print পরীক্ষা। ৬. CI tests ও verification.json পরীক্ষা। Partial verification-কে 'সব ঠিক' বলা যাবে না।
 
-Shapla reference: 84 students; original pass/fail 37/47; corrected 40/44; comment counts 40/14/9/21; 156 bold failed-group paper scores; 10,500 printed fields/cells checked; v0.4.2 baseline 59 synthetic tests passed Python 3.11/3.12। অন্য শাখায় এগুলো default নয়।
+Shapla reference: 84 students; original pass/fail 37/47; corrected 40/44; comment counts 40/14/9/21; 156 bold failed-group paper scores; 10,500 printed fields/cells checked; v0.4.2 baseline 63 synthetic tests passed Python 3.11/3.12। অন্য শাখায় এগুলো default নয়।
 
 ## ৮. শুধু ডিজাইন বদলানোর অনুরোধ
 
@@ -58,7 +58,7 @@ Shapla reference: 84 students; original pass/fail 37/47; corrected 40/44; commen
 
 ## ৯. সমস্যা হলে
 
-Unrecognized PDF → verified adapter, অনুমান নয়। Original GPA বা mark mismatch → specific Roll, Subject, Page রিপোর্ট। Missing/blank numeric → 0 নয়। Component overmax → silent cap নয়। Source Medium/Shift → প্রতিটি original card থেকে যাচাই। ভুল বছর → --year বদল। Class Merit অসম্ভব এক শাখা থেকে → বাদ। Signature নেই → installed bundled asset check, ব্যবহারকারীকে re-upload নয়। Old preview design → ভুল CLI; finalize_section ব্যবহার। Real Class Six/Seven format এখনো আলাদাভাবে validate করতে হবে; Class Nine পরে।
+Unrecognized PDF → verified adapter, অনুমান নয়। Original GPA বা mark mismatch → specific Roll, Subject, Page রিপোর্ট। Missing/blank numeric → 0 নয়। Component overmax → silent cap নয়। Source Medium/Shift → প্রতিটি original card থেকে যাচাই। ভুল বছর → মূল PDF-এর year যাচাই; --year mismatch হলে BLOCK। Class Merit অসম্ভব এক শাখা থেকে → বাদ। Signature নেই → installed bundled asset check, ব্যবহারকারীকে re-upload নয়। Old preview design → ভুল CLI; finalize_section ব্যবহার। Real Class Six/Seven format এখনো আলাদাভাবে validate করতে হবে; Class Nine পরে।
 
 ## ১০. ভবিষ্যৎ
 
