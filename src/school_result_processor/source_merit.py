@@ -22,24 +22,38 @@ def extract_original_merit(pdf: Path, subject_count: int) -> list[dict]:
             words = page.get_text('words')
             if not words or page.rect.width < 1000:
                 raise PolicyError(f'Original merit page {page_index}: unknown geometry')
-            roll_words = [w for w in words if 225 < w[0] < 285 and re.fullmatch(r'\d{1,3}', w[4])]
-            for roll_word in roll_words:
+            roll_words = sorted(
+                (w for w in words if 225 < w[0] < 285 and re.fullmatch(r'\d{1,5}', w[4])),
+                key=lambda w: w[1])
+            for index, roll_word in enumerate(roll_words):
                 y = roll_word[1]
+                # Numeric scores stay on the Roll baseline. A multi-line
+                # student name may wrap within the vertical space of this row.
                 line = sorted((w for w in words if abs(w[1] - y) <= 1.8 and w[0] < 1170),
                               key=lambda w: w[0])
-                name_words = [w[4] for w in line if 10 < w[0] < 220]
+                before = roll_words[index - 1][1] if index else y - 16.5
+                after_y = roll_words[index + 1][1] if index + 1 < len(roll_words) else y + 16.5
+                name_top = (before + y) / 2
+                name_bottom = (y + after_y) / 2
+                name_words = sorted(
+                    (w for w in words if 10 < w[0] < 220 and name_top <= w[1] < name_bottom),
+                    key=lambda w: (round(w[1] / 2), w[0]))
+                name = ' '.join(w[4] for w in name_words)
                 after = [w[4] for w in line if w[0] > roll_word[0] + 20]
-                if len(after) != subject_count + 4 or not name_words:
-                    continue
+                if len(after) != subject_count + 4 or not name:
+                    raise PolicyError(
+                        f'Original Merit page {page_index}, roll {roll_word[4]}, y={y:.1f}: '
+                        f'expected name and {subject_count + 4} data cells, got {len(after)}')
                 try:
                     marks = [Decimal(v) for v in after[:subject_count]]
                     grand = Decimal(after[subject_count])
                     gpa = Decimal(after[subject_count + 1])
                     grade = after[subject_count + 2].strip('()')
                     merit = int(after[subject_count + 3])
-                except (ValueError, ArithmeticError):
-                    continue
-                rows.append({'name': ' '.join(name_words), 'roll': int(roll_word[4]),
+                except (ValueError, ArithmeticError) as exc:
+                    raise PolicyError(
+                        f'Original Merit page {page_index}, roll {roll_word[4]}: invalid data cells {after!r}') from exc
+                rows.append({'name': name, 'roll': int(roll_word[4]),
                              'subject_totals': marks, 'grand_total': grand,
                              'gpa': gpa, 'grade': grade, 'merit': merit, 'source_page': page_index})
     return rows
