@@ -16,7 +16,15 @@ class AuditMismatch(RuntimeError):
 def _independent_mark(mark):
     if mark is None:
         return None
-    rounded = int(Decimal(str(mark)).to_integral_value(rounding=ROUND_CEILING))
+    if isinstance(mark, bool) or not str(mark).strip():
+        raise AuditMismatch(f'Invalid boolean or blank component mark: {mark!r}')
+    try:
+        raw = Decimal(str(mark))
+    except (ArithmeticError, ValueError) as exc:
+        raise AuditMismatch(f'Unparseable component mark: {mark!r}') from exc
+    if not raw.is_finite() or raw < 0:
+        raise AuditMismatch(f'Negative or non-finite component mark: {mark!r}')
+    rounded = int(raw.to_integral_value(rounding=ROUND_CEILING))
     if 30 <= rounded <= 32:
         rounded = 33
     elif rounded in (38, 39):
@@ -53,8 +61,9 @@ def audit_arithmetic(source: list[dict], processed: list[dict]) -> dict:
     checked_subjects = 0
     for identity, student in original.items():
         result = outputs[identity]
-        if (student['roll'], student['name'], student['section']) != (result['roll'], result['name'], result['section']):
-            raise AuditMismatch(f'Identity mismatch ID {identity}')
+        for field in ('roll', 'name', 'section', 'class', 'medium', 'shift'):
+            if student.get(field) != result.get(field):
+                raise AuditMismatch(f'Identity/metadata mismatch ID {identity}: {field}')
         expected_totals = []
         group_totals = {}
         group_full = {}
@@ -86,6 +95,16 @@ def audit_arithmetic(source: list[dict], processed: list[dict]) -> dict:
             gpa = (sum((gp for _, gp in grade_results), Decimal(0)) / Decimal(len(group_totals))).quantize(Decimal('0.01'),rounding=ROUND_HALF_EVEN)
         if result['fail_count'] != fail_count or result['gpa'] != gpa:
             raise AuditMismatch(f'GPA/failure count mismatch ID {identity}')
+        if fail_count:
+            expected_overall = f'F{fail_count}'
+        else:
+            expected_overall = ('A+' if gpa >= 5 else 'A' if gpa >= 4
+                                else 'A-' if gpa >= Decimal('3.5')
+                                else 'B' if gpa >= 3 else 'C' if gpa >= 2
+                                else 'D' if gpa >= 1 else 'F')
+        if result.get('grade') != expected_overall:
+            raise AuditMismatch(f'Overall grade mismatch ID {identity}: '
+                                f'{result.get("grade")!r} vs {expected_overall!r}')
         if result['pass'] != (fail_count == 0):
             raise AuditMismatch(f'Pass/fail mismatch ID {identity}')
         if result['corrected_total'] != sum(expected_totals, Decimal(0)):
