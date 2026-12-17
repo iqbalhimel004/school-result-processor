@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .extract_cards import extract_pdf
 from .independent_audit import AuditMismatch, audit_arithmetic
+from .component_caps import verify_component_caps
 from .pipeline import KEYS, recalculate, write_csv
 from .rules import D, Grade, PolicyError, calculate_gpa, class_6_8_groups
 
@@ -88,9 +89,10 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
             raise PolicyError(f'Class {wanted_class} not yet supported for batch grading')
         _validate_source(students)
         results, components = recalculate(students)
+        component_cap_checks = verify_component_caps(students, results)
         audit = audit_arithmetic(students, results)
         batches.append({'class': wanted_class, 'section': wanted_section, 'cards': cards,
-                        'students': students, 'results': results, 'components': components, 'arithmetic_audit': audit})
+                        'students': students, 'results': results, 'components': components, 'arithmetic_audit': audit, 'component_cap_checks': component_cap_checks})
 
     for class_name, expected_names in expected_norm.items():
         actual_names = {b['section'] for b in batches if b['class'] == class_name}
@@ -138,6 +140,7 @@ def process_manifest(manifest: Path, output: Path, make_pdfs: bool = True) -> di
                 'subject_entries': sum(len(r['subjects']) for r in results),
                 'source_gpa_verified': len(b['students']),
                 'independent_arithmetic_audit': b['arithmetic_audit'],
+                'component_caps_checked': b['component_cap_checks'],
                 'class_merit_complete': b['class'] in expected_norm,
                 'status': 'PREVIEW_NOT_OFFICIAL'}
         if make_pdfs:
