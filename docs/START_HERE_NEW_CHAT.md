@@ -1,13 +1,14 @@
 # START HERE — Complete Handoff for New Chat / AI / IDE
 
 **Repo:** iqbalhimel004/school-result-processor (private).
-**Current working baseline:** v0.4.2, Class Six–Eight academic engine and independently verified genuine Class Eight/Shapla A4 finalization on PR #10; Class Six/Seven original PDF vector-outline extraction is not yet implemented or verified. See [PR #10 independent acceptance](PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md).
+**CURRENT URGENT TASK:** Finish **9 sections / 614 students / 18 corrected print-ready A4 PDFs** from **18 original readable PDFs already uploaded to the private Google Drive folder**. Read [FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md](FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md) FIRST. The user explicitly deferred permanent parser adapters; use temporary private source extraction and reuse current calculation/PDF libraries with full two-original-source and output QA. **No corrected full-batch deliverables are complete yet.** Current code baseline is v0.4.2 plus independently accepted Shapla fixes from PR #10 and merged handoff PR #11; newly re-exported Class 6/7 PDFs are native-text, unlike the old outline-only versions. See [PR #10 independent acceptance](PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md).
 **User language:** Bengali. Explain results in Bengali; code and file paths may be English.
 **Purpose:** A new ChatGPT, Gemini/Antigravity, Codex, IDE or developer should read this repo and act on two uploaded ORIGINAL school PDFs without asking the user to restate the prior conversation.
 
 ## Read in order
 
 1. Root AGENTS.md (mandatory agent policies).
+2. **docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md** (latest user decision, actual available Drive originals, precise fast execution, QA and exceptions).
 2. docs/RESULT_RULES_6_TO_8.md (binding calculations and academic policy).
 3. docs/FINAL_A4_DESIGN_SPEC.md (pixel/print design contract).
 4. docs/RUNBOOK_AND_ACCEPTANCE_BN.md (operating, QA and error procedures).
@@ -15,6 +16,10 @@
 6. docs/CLASS9_FUTURE_REQUIREMENTS.md (future-only, not implemented).
 7. docs/EDUSITEBD_FUTURE_INTEGRATION.md (future website strategy).
 8. README, SECURITY.md, src/ and tests/.
+
+## Standard CLI workflow (historical/default; NOT the current 9-section A4 fast-track route)
+
+**For the current 614-student fast track, follow the urgent handoff above rather than blindly running this geometry-specific CLI.** It rejects the new A4 source layouts. This workflow remains applicable when original sources match the previously audited native-Shapla geometry.
 
 ## If the user uploads two ORIGINAL PDFs
 
@@ -36,7 +41,7 @@ Re-extract every printed score and rank; independently reconstruct mathematics, 
 
 **Working:** deterministic Decimal mark ceiling and limited special promotions; Bangla+English combined grades; GP/GPA/pass/fail and exact tie ranking; source two-PDF reconciliation; Shapla component-cap profile; independent second arithmetic implementation on the same parsed data; final A4 1-page cards and 21-row/page merits; transparent original logo artwork, bundled authorized signature, grading scale, editable teacher remarks, signed/unsigned slots, black-white print design; ZIP/wheel package includes signature; CI tests (v0.4.2 baseline: 63 passed on Python 3.11 and 3.12).
 
-**Not proven/implemented universally:** actual Class Six/Seven original PDF layouts (only synthetic variation tested), arbitrary scan/OCR formats and other school image layouts, all-class Class Merit from one section, updating school databases, Class Nine final processing, and production edusitebd.tech integration. Unknown inputs must cause a clear blocked state, not guessed output.
+**Not proven/implemented universally:** the current CLI's direct extraction of new A4 Class Six/Seven/Kadom source layouts, arbitrary scan/OCR formats and other school image layouts, corrected final outputs for all nine current sections, updating school databases, Class Nine final processing, and production edusitebd.tech integration. All nine original pairs are now text-readable and the 614 source cards passed preliminary full-paper/Grand Total checks, but new corrected outputs and all original CQ/MCQ/CA fields still require comprehensive verification. Unknown inputs must cause a clear blocked state, not guessed output.
 
 ## Shapla benchmark facts (historic example, not defaults for another class)
 
@@ -68,7 +73,7 @@ Re-extract every printed score and rank; independently reconstruct mathematics, 
 
 ## Ready-to-paste new ChatGPT request
 
-"I uploaded the two ORIGINAL section PDFs. Read the GitHub repo https://github.com/iqbalhimel004/school-result-processor, beginning at AGENTS.md and docs/START_HERE_NEW_CHAT.md, including policy, final A4 design and QA runbook. Correct ALL marks, GPA, grades and Section Merit using the repo's current finalization tool, confirm input profile, regenerate print-ready A4 Result Cards and Merit List, and give me both PDFs. The Head Teacher signature is bundled; do not ask for it again. Report any unresolved input or validation errors instead of guessing."
+"Continue the CURRENT 2026 full Class 6–8 school result job in https://github.com/iqbalhimel004/school-result-processor. Start with AGENTS.md and docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md. Read the 18 original PDFs for all nine sections / 614 students from the private Drive folder listed there. Do NOT spend this phase implementing permanent new source adapters; use private one-off extraction and the repository's verified academic and FinalA4Design modules. Independently reconcile BOTH original sources, all components/grades/GPA/merit, and read back the complete final PDFs. Produce and securely deliver 9 final A4 Result Cards PDFs plus 9 final A4 Section Merit PDFs with audit evidence. Keep all student data outside GitHub, never guess or skip a student; report exact blockers if found. The official school logo and bundled Head Teacher signature are already approved. Work on the results now, not on Class 9, website integration or CI optimizations."
 
 For a layout edit:
 
