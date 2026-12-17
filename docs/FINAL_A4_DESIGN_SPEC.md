@@ -79,7 +79,7 @@ Mandatory before emitting results:
 2. Reconstruct component corrections, grade/GP and GPA, failure counts, Grand Total and rank; verify approved component caps; perform second arithmetic check. Do not reuse a corrected AI CSV as truth.
 3. Generate BOTH PDFs in a temporary local directory, then extract EACH generated card table cell and Merit subject mark to compare against expected numbers and grade points. Verify comments and their editable field values; A4 geometry; no student photos/QR; and bold status of every failed-group paper score. Fail closed on any mismatch; publish no partial batch.
 4. Render sample beginning/middle/end pages and inspect visually for clipping, borders, fonts, signatures and alignment. Automated text extraction is not a substitute for visual checks.
-5. Produce local merit_list.csv, component_audit.csv and verification.json for audit evidence. NEVER commit real school PDFs, names, IDs, marks, signatures, photos or outputs to GitHub or GitHub Actions; use synthetic tests only.
+5. Produce local merit_list.csv, component_audit.csv and verification.json for audit evidence. NEVER commit real school PDFs, names, IDs, marks, photos or outputs to GitHub or GitHub Actions; use synthetic tests only. EXCEPTION: the user-authorized Head Teacher signature asset is already bundled in this PRIVATE repository at src/school_result_processor/assets/headteacher_signature.png; do not add other signature assets without authorization.
 6. Authenticated principal signature placement and promotion remarks require explicit school authorization before official distribution. Other sections must be processed separately before computing Class Merit.
 
 ## G. Validation boundary
