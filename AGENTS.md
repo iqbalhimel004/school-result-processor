@@ -31,18 +31,18 @@
 ## Execution: choose the right entrypoint
 
 **New final A4 output from two originals (DEFAULT):**
-\`\`\`powershell
+```powershell
 py -m school_result_processor.finalize_section --cards "C:\SchoolPrivate\cards.pdf" --merit "C:\SchoolPrivate\merit.pdf" --output "C:\SchoolPrivate\output-new"
-\`\`\`
-No \`--signature\` needed; approved signature ships in \`src/school_result_processor/assets/headteacher_signature.png\`. Use \`--year YYYY\` if exam year differs from 2026. Require Lato fonts locally. Use \`--profile\` when the source subject list/components differ from the reviewed built-in Shapla profile.
+```
+No `--signature` needed; approved signature ships in `src/school_result_processor/assets/headteacher_signature.png`. Use `--year YYYY` if exam year differs from 2026. Require Lato fonts locally. Use `--profile` when the source subject list/components differ from the reviewed built-in Shapla profile.
 
-**Other entrypoints:** \`school_result_processor.profile_inspect\` creates an intentionally UNAPPROVED profile draft; \`school_result_processor.batch\` is an older multi-section preview/CSV workflow with different PDF design and does **NOT** replace \`finalize_section\`.
+**Other entrypoints:** `school_result_processor.profile_inspect` creates an intentionally UNAPPROVED profile draft; `school_result_processor.batch` is an older multi-section preview/CSV workflow with different PDF design and does **NOT** replace `finalize_section`.
 
-**Design edit:** Change \`src/school_result_processor/final_a4.py\` and, if behavior changes, update the normative design spec. Keep A4 measurements and score verification intact. Generate a one-page test if requested, render and inspect; run tests; only then generate all pages.
+**Design edit:** Change `src/school_result_processor/final_a4.py` and, if behavior changes, update the normative design spec. Keep A4 measurements and score verification intact. Generate a one-page test if requested, render and inspect; run tests; only then generate all pages.
 
 ## Evidence and testing
 
-- Run \`py -m pytest -q\` (or \`python -m pytest -q\` where installed). Last baseline after v0.4.2 signature integration: **59 tests passed** under Python 3.11/3.12 GitHub Actions; rerun on any change.
+- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Last baseline after v0.4.2 signature integration: **59 tests passed** under Python 3.11/3.12 GitHub Actions; rerun on any change.
 - The source two-PDF and full final-PDF regression was proven for **Class Eight/Shapla** (84 students, 10 papers, 800 possible marks; original pass/fail 37/47, corrected 40/44). A previous external audit caught two exact-tie misorderings; final rank logic corrected.
 - Final verified Shapla 84-page PDF + 4-page merit checks: 8,400 card body cells + 756 card total-row cells + 1,344 merit row cells = **10,500 PDF field/cell checks**, plus 156 failed-group paper score bold checks. These counts are for that validated dataset, NOT for any future class.
 - No claim of 100% support for arbitrary scans, unknown original PDF geometry, new school branding, Class 6/7 untested real profiles, or future Class Nine. Fail clearly and develop a verified adapter rather than inventing data.
@@ -55,4 +55,4 @@ No \`--signature\` needed; approved signature ships in \`src/school_result_proce
 - For ambiguous input or failing data checks, report the exact offending source file/page/student/subject; never silently cap, guess or set blanks to zero.
 - A successful student result requires correct arithmetic, source-to-source reconciliation, PDF text field validation AND visual/print QA, with clear scope limitations.
 - If input PDFs are not attached in the current chat, do not claim you have them; ask the user to upload the two originals (never the signature).
-- When asked about \`edusitebd.tech\`, read the destination site's actual repository/framework FIRST and then follow the future integration blueprint; do not assume a Next.js, Django or Flask stack.
+- When asked about `edusitebd.tech`, read the destination site's actual repository/framework FIRST and then follow the future integration blueprint; do not assume a Next.js, Django or Flask stack.
