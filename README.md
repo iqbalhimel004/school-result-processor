@@ -35,7 +35,7 @@ After official maxima are entered and checked, set reviewed_by_school true and p
 
 A new local output folder contains:
 
-- Class_<Class>_<Section>_Final_Result_Cards_A4.pdf - **A4 portrait**, one page per student; original transparent black school header, no student photograph or QR, ID/Roll/Section Merit, all corrected mark components and full totals, Grade/GP/GPA, section-highest marks, compact grading scale, editable one-line teacher comment, authorized principal signature and footer.
+- Class_<Class>_<Section>_Final_Result_Cards_A4.pdf - **A4 portrait**, one page per student; original transparent black school header, source-derived Medium and Shift, no student photograph or QR, ID/Roll/Section Merit, all corrected mark components and full totals, Grade/GP/GPA, section-highest marks, compact grading scale, editable one-line teacher comment, authorized principal signature and footer.
 - Class_<Class>_<Section>_Final_Merit_List_A4.pdf - **A4 landscape**, 21 students per page; GPA/Grand Total/Roll sorting and bold/underlined failed-group paper scores.
 - merit_list.csv, component_audit.csv and verification.json - private reproducible audit evidence.
 
@@ -58,3 +58,5 @@ Automatic comment: 0 fails PASS; 1 fail FAILED (PROMOTED); 2 fails FAILED (SPECI
 - **Other legacy commands:** the older single-PDF preview and multi-section batch interfaces remain available; **use finalize_section for the approved two-PDF final A4 design**.
 
 The genuine signature is inserted only when its private authorized image path is supplied. The script never creates a substitute signature.
+
+The Result Card's Medium and Shift are extracted from the ORIGINAL source PDF and must be consistent across all students in a section. The script refuses missing or inconsistent fields; it never assumes a Day Shift.
