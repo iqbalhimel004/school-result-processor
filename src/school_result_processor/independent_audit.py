@@ -94,7 +94,7 @@ def audit_arithmetic(source: list[dict], processed: list[dict]) -> dict:
         expected_grades = {(name if name in ('Bangla', 'English') else name.title(), letter, gp) for (name, _), (letter, gp) in zip(group_totals.items(),grade_results,strict=True)}
         if actual_grades != expected_grades:
             raise AuditMismatch(f'Grade point/group mismatch ID {identity}')
-    ordered = sorted(processed, key=lambda r: (-r['gpa'], -r['corrected_total'], r['source_page']))
+    ordered = sorted(processed, key=lambda r: (-r['gpa'], -r['corrected_total'], r['roll']))
     for rank, item in enumerate(ordered, 1):
         if item['section_merit'] != rank:
             raise AuditMismatch(f'Section Merit mismatch ID {item["id"]}')
