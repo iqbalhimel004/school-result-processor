@@ -74,7 +74,7 @@ All three classes use **the same mark correction, grade thresholds and ranking p
 - Other 100-mark subjects: pass 33. Other 50-mark subjects: pass 16.5 from original decimal marks (17 when corrected to integer).
 - Correct each CQ/MCQ/Practical/Assessment separately: ceil decimal, then only the approved special promotions. Do **not** round the new subject total again.
 - GPA: mean grade points of the actual subject groups (not a hard-coded number); original school's half-even two-decimal display convention.
-- Merit: descending displayed GPA, then descending Grand Total, then stable source-order tie breaker.
+- Merit: descending displayed GPA, then descending Grand Total, then ascending Roll for exact ties (verified by independent original Shapla merit audit).
 - Class Merit is produced only when the manifest declares the full expected section roster and every section is included.
 
 ### For source PDFs with a different subject list
@@ -110,3 +110,7 @@ When original `merit` is supplied, the processor cross-checks each roll, normali
 The `audit_summary.json` file records `original_merit_check`. If the Merit List PDF is omitted, this field is marked `NOT_SUPPLIED`; do not mistake that for completed cross-document verification.
 
 The source merit parser is verified on the original Shapla 3-page native-text merit list and synthetic PDFs. School files with different geometry require another validated adapter; it must not guess values from PDF layout. Outputs remain local, and human sign-off is still necessary.
+
+## Shapla independent audit correction (December 2026)
+
+An independent Antigravity forensic review confirmed marks, eight group grades, GPA and 40-pass/44-fail aggregate but found two ranking tie inversions in an earlier third-party corrected PDF/CSV. The original school Merit List sorts exact GPA/Grand Total ties by **Roll ascending**. This repository now uses that tie breaker in both calculation and arithmetic verification and includes synthetic regression tests. The external audit also flagged stale original QR codes and misleading per-paper red fail colors; future official result cards must never reuse stale QR destinations or fail-color a language paper independently of its combined group. **Real student PDFs/CSVs are not stored in GitHub.**
