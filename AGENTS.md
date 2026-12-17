@@ -4,7 +4,7 @@
 
 ## December 17, 2026 independent audit — resolved for Shapla, not Class 6/7
 
-Read the [independent PR #10 acceptance](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md) and [historical failing baseline](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). Class Eight/Shapla's full two-source processing and 24/24 mutations passed external re-audit on exact PR head SHA 390a664; PR #10 was merged. This does NOT establish real Class Six/Seven support. The main post-merge Actions runner-startup failure requires separate follow-up; do not claim main CI green until it actually is.
+Read the [independent PR #10 acceptance](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md) and [historical failing baseline](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). Class Eight/Shapla's full two-source processing and 24/24 mutations passed external re-audit on exact PR head SHA 390a664; PR #10 was squash-merged as `d649df4`. This does NOT establish real Class Six/Seven support. Post-merge main Actions run `#50051069306` failed before step execution because the account's 2,000 monthly free GitHub Actions minutes were exhausted (not a Python test failure); run `py -m pytest -q` and wheel verification locally while hosted minutes are exhausted.
 
 ## Mandatory read order
 
@@ -46,9 +46,9 @@ No `--signature` needed; approved signature ships in `src/school_result_processo
 
 ## Evidence and testing
 
-- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Last baseline after v0.4.2 signature integration: **63 tests passed at audited v0.4.2 main SHA 26b7c63 (historical baseline)** under Python 3.11/3.12 GitHub Actions; rerun on any change.
+- Run `py -m pytest -q` (or `python -m pytest -q` where installed). Current post-PR #10 (`d649df4`) baseline: **81 tests passed** (up from 63 at historical v0.4.2 baseline `26b7c63`); rerun locally on any change without relying on paid Actions minutes.
 - The source two-PDF and full final-PDF regression was proven for **Class Eight/Shapla** (84 students, 10 papers, 800 possible marks; original pass/fail 37/47, corrected 40/44). A previous external audit caught two exact-tie misorderings; final rank logic corrected.
-- Final verified Shapla 84-page PDF + 4-page merit checks: 8,400 card body cells + 756 card total-row cells + 1,344 merit row cells = **10,500 PDF field/cell checks**, plus 156 failed-group paper score bold checks. These counts are for that validated dataset, NOT for any future class.
+- Final verified Shapla 84-page PDF + 4-page merit checks (post-PR #10 `verify()`): **9,240** card body cells (all 11 columns including Subject Name) + **756** card total-row cells + **1,344** merit row cells = **11,340 PDF table cell checks**, plus summary tiles, combined language summaries, grading scale, genuine signature RGBA pixel+alpha mask, writable comment widgets, and **156** bold+underlined failed-group paper score checks. These counts are for that validated dataset, NOT for any future class.
 - No claim of 100% support for arbitrary scans, unknown original PDF geometry, new school branding, Class 6/7 untested real profiles, or future Class Nine. Fail clearly and develop a verified adapter rather than inventing data.
 - Render first/middle/last PDF pages and inspect appearance. Numeric text checks are not sufficient for visual sign-off.
 - Never commit student PDFs, names, IDs, marks, derived result files or photos to GitHub. The single authorized signature asset is an explicit exception. Source documents supplied in chat belong in the local processing workspace.

@@ -24,11 +24,11 @@ The previous independent baseline report found F-01 Critical parser failure, F-0
 
 PR #10 was marked Ready and **squash-merged to main** with SHA `d649df4b0b9c8e4ee60a4190f55a5cb376e21ec5`, preserving the independently audited application code changes.
 
-**Post-merge GitHub Actions note:** main push run [#50051069306](https://github.com/iqbalhimel004/school-result-processor/actions/runs/50051069306) failed on its first attempt and a rerun, but neither job ever executed a step (`steps=[]`, `runner_id=0`, no runner name; approximately 2-second runtime). The job-log endpoint yielded BlobNotFound. This is **not evidence that a Python test assertion failed**; the GitHub runner/account/actions start-up condition requires separate investigation. Do not mislabel the main push CI as green. PR code SHA CI was green.
+**Post-merge GitHub Actions note:** main push run [#50051069306](https://github.com/iqbalhimel004/school-result-processor/actions/runs/50051069306) failed on its first attempt and a rerun, with neither job executing a step (`steps=[]`, `runner_id=0`, no runner name; approximately 2-second runtime; `BlobNotFound` on logs). Confirmed root cause: the repository's GitHub account **exhausted its 2,000 included monthly free GitHub Actions minutes** (paid overage billing disabled). This is **not a Python test failure**; PR #10 head commit `390a664` passed Python 3.11 and 3.12 CI prior to exhaustion. While hosted minutes are exhausted, local Windows verification (`py -m pytest -q` plus local wheel signature verification) serves as the zero-cost test gate, with Actions workflow cost optimization tracked in a dedicated follow-up branch/PR.
 
 ## Correct next steps
 
-1. Diagnose and resolve the post-merge GitHub Actions **runner provisioning / account / infrastructure** issue; get both 3.11 and 3.12 jobs green on main again.
+1. Keep zero-cost local Windows verification (`py -m pytest -q` + wheel packaging check) as the active test gate while free hosted minutes are exhausted, and avoid triggering unnecessary GitHub-hosted runs on docs-only or superseded PR commits.
 2. Obtain genuine Class Six/Seven **selectable-text original** Result Card + Merit List PDF pairs, if possible from Chrome `Save as PDF` or the school software's text-preserving export. Check native text with PyMuPDF. Existing Drive copies are vector outlines with zero text extraction, so the Shapla source parser cannot ingest them as-is.
 3. Build class-specific strict source adapters / confirmed component-cap profiles only after verifying real examples. Independently reconcile every row; never infer unknown score fields.
 4. Keep Class Nine separate-component passes and `edusitebd.tech` integration as future work until Class Six–Eight real-source rollout is complete.

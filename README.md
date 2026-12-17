@@ -24,7 +24,7 @@ Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The
 
 ## Independent audit remediation status
 
-Independent Antigravity re-audit of PR #10 **PASSED for genuine Class Eight/Shapla**, including 84 source cards, 84 merit rows, 24/24 mutation rejections, 124/124 rule boundary cases and all final PDF checks. [Read the accepted delta audit and outstanding scope](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md). These fixes have been merged, but actual Class Six/Seven source PDFs require separate extraction adapters and validation. The post-merge main Actions run experienced a **runner/startup failure before any test steps**; the exact audited PR SHA had green Python 3.11/3.12 CI.
+Independent Antigravity re-audit of PR #10 **PASSED for genuine Class Eight/Shapla**, including 84 source cards, 84 merit rows, 24/24 mutation rejections, 124/124 rule boundary cases and all final PDF checks. [Read the accepted delta audit and outstanding scope](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md). These fixes have been merged (`d649df4`), while actual Class Six/Seven source PDFs require separate extraction adapters and validation. Post-merge main Actions failed before step execution because the account's 2,000 monthly free GitHub Actions minutes were exhausted (PR #10 commit `390a664` passed Python 3.11/3.12 CI prior to exhaustion); run `py -m pytest -q` locally for zero-cost verification.
 
 ## Quick start on Windows
 
