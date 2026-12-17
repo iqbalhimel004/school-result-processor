@@ -19,3 +19,12 @@ build/
 dist/
 .env
 .env.*
+
+# School branding, authorized signatures, scans and student images stay LOCAL.
+private_assets/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
