@@ -169,6 +169,7 @@ class FinalA4Design:
             self.short_labels = short_labels
         if len(set(self.short_labels)) != self.count:
             raise LayoutError('Merit short labels must be distinct')
+        self.merit_legend = self._dynamic_legend_lines()
         rolls, ids = set(), set()
         for index, s in enumerate(students, 1):
             if (s['class'].strip().title(), s['section'].strip().title()) != (self.class_name,self.section):
@@ -189,9 +190,52 @@ class FinalA4Design:
         expected = sorted(students,key=lambda s: (-s['gpa'],-s['corrected_total'],s['roll']))
         if [s['id'] for s in students] != [s['id'] for s in expected]:
             raise LayoutError('Students not ordered by GPA, Grand Total and Roll')
+        for student in students:
+            source_year = student.get('exam_year')
+            if source_year is not None and str(source_year) != self.year:
+                raise LayoutError(f'Exam year discrepancy: source={source_year}, output={self.year}')
         self.highest = [max(s['subjects'][i]['total'] for s in students) for i in range(self.count)]
         self.header = ImageReader(header_from_original_cards(cards_source))
         self.signature = ImageReader(signature_as_black_transparent(signature))
+
+    def _dynamic_legend_lines(self):
+        """Explain only abbreviations that occur in this document, without false BGS claims."""
+        present = set(self.short_labels)
+        entries = []
+        covered = set()
+        if {'BN1', 'BN2'} <= present:
+            entries.append('BN1/2 = Bangla')
+            covered.update(('BN1', 'BN2'))
+        if {'EN1', 'EN2'} <= present:
+            entries.append('EN1/2 = English')
+            covered.update(('EN1', 'EN2'))
+        for code, original in zip(self.short_labels, self.subject_names):
+            if code in covered:
+                continue
+            if code in ('Math', 'Sci', 'Rel', 'ICT', 'Home'):
+                continue
+            display = DISPLAY.get(norm(original), original)
+            entries.append(f'{code} = {display}')
+        if not entries:
+            entries = ['Paper abbreviations correspond to table headers']
+        limit = landscape(A4)[0] - 64
+        lines = []
+        current = ''
+        for part in entries:
+            candidate = f'{current}  |  {part}' if current else part
+            if stringWidth(candidate, self.font, 7.1) <= limit:
+                current = candidate
+            else:
+                if current:
+                    lines.append(current)
+                current = part
+                if stringWidth(current, self.font, 7.1) > limit:
+                    raise LayoutError(f'Merit abbreviation too long: {part}')
+        if current:
+            lines.append(current)
+        if len(lines) > 2:
+            raise LayoutError('Merit abbreviation legend needs more than two lines')
+        return lines
 
     def text(self,c,x,y,value,size=9,bold=False,align='left',maxw=None,minsize=7.0):
         value = str(value)
@@ -378,9 +422,10 @@ class FinalA4Design:
             self.text(c,left+11,h-111,label,7,True)
             self.text(c,left+11,h-125,value,10.3,True)
         self.text(c,w-32,30,f'Page {page} of {pages}',8.1,align='right')
-        self.text(c,32,30,'BN1/2 = Bangla  |  EN1/2 = English  |  BGS = Bangladesh & Global Studies',7.7)
         self.text(c,32,43,'Bold mark = failed subject group. Bangla/English 1st+2nd papers graded together.',7.5)
-        self.text(c,w/2,15,self.footer,7.4,align='center')
+        for j,part in enumerate(self.merit_legend):
+            self.text(c,32,34-10*j if len(self.merit_legend)==2 else 30,part,7.1,maxw=w-64)
+        self.text(c,w/2,12 if len(self.merit_legend)==2 else 15,self.footer,7.4,align='center')
 
     def merit(self,path: Path):
         w,h=landscape(A4)
