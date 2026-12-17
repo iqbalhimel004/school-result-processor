@@ -58,6 +58,11 @@ def extract_page(page, page_number: int) -> dict:
     anchor = id_labels[0][0]
     meta = {k.lower(): _metadata(words, k, anchor)
             for k in ('ID', 'Name', 'Class', 'Section', 'Roll', 'Medium', 'Shift')}
+    years = set(re.findall(r'\\bFinal\\s+(?:Exam|Examination)\\s+((?:19|20)\\d{2})\\b',
+                           page.get_text(), flags=re.I))
+    if len(years) != 1:
+        raise PolicyError(f'Page {page_number}: cannot uniquely determine source exam year: {sorted(years)}')
+    exam_year = next(iter(years))
     try:
         meta['roll'] = int(meta['roll'])
     except ValueError as e:
@@ -107,7 +112,8 @@ def extract_page(page, page_number: int) -> dict:
     if original_grand != sum((r['original_total'] for r in subjects), D('0')):
         raise PolicyError(f'Page {page_number}: printed Grand Total does not equal subject sums')
     return {'id': meta['id'], 'name': meta['name'], 'roll': meta['roll'],
-            'class': meta['class'], 'section': meta['section'], 'medium': meta['medium'], 'shift': meta['shift'], 'source_page': page_number,
+            'class': meta['class'], 'section': meta['section'], 'medium': meta['medium'], 'shift': meta['shift'],
+            'exam_year': exam_year, 'source_page': page_number,
             'source_gpa': original_gpa, 'source_grand_total': original_grand,
             'subjects': subjects}
 
