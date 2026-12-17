@@ -55,7 +55,7 @@ Never round percentage before comparing to a grade boundary. Grade-bearing GROUP
 
 ## 4. Merit and Highest
 
-Section Merit ORDER: **displayed two-decimal GPA descending**, **corrected Grand Total descending**, **Roll ascending** if both equal. Positions are sequential 1...N even for exact score ties. Do not use source PDF page position as final tie breaker.
+Section Merit ORDER: **displayed two-decimal GPA descending**, **corrected Grand Total descending**, **Roll ascending (Roll ASC)** if both equal. Positions are sequential 1...N even for exact score ties. Do not use source PDF page position as final tie breaker.
 
 External forensic audit identified prior wrong orders at positions 21/22 (correct Roll 20 before Roll 28), and 56/57 (correct Roll 62 before Roll 64). This was fixed in code and synthetic regression.
 
