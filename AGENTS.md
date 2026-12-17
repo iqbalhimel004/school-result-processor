@@ -13,14 +13,14 @@ Read the [independent PR #10 acceptance](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_
 ## Mandatory read order
 
 1. [docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md](docs/FAST_TRACK_ALL_CLASS_6_TO_8_2026_HANDOFF.md) — **URGENT CURRENT user task, real 18-PDF inventory, efficient scratch-extraction/QA path**.
-2. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
+3. [docs/START_HERE_NEW_CHAT.md](docs/START_HERE_NEW_CHAT.md) — current project status, canonical workflows, user intentions and limits.
 2. [docs/RESULT_RULES_6_TO_8.md](docs/RESULT_RULES_6_TO_8.md) — binding Class Six/Seven/Eight math, grading, merit, promotion-comment policy.
-3. [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md) — exact approved printable Result Card and Merit List appearance and content.
-4. [docs/RUNBOOK_AND_ACCEPTANCE_BN.md](docs/RUNBOOK_AND_ACCEPTANCE_BN.md) — Bengali operating instructions, PDF render/verification, common errors, source handoff.
-5. [docs/PROJECT_HISTORY_AND_DECISIONS.md](docs/PROJECT_HISTORY_AND_DECISIONS.md) — why the rules and design evolved, past audit corrections, pull requests and decisions.
-6. [docs/CLASS9_FUTURE_REQUIREMENTS.md](docs/CLASS9_FUTURE_REQUIREMENTS.md) — future-only Class Nine policies, unresolved decisions; DO NOT activate them for Class Six–Eight.
-7. [docs/EDUSITEBD_FUTURE_INTEGRATION.md](docs/EDUSITEBD_FUTURE_INTEGRATION.md) — future site/module implementation proposal, not an existing integration.
-8. [README.md](README.md), [SECURITY.md](SECURITY.md), relevant source and tests.
+4. [docs/FINAL_A4_DESIGN_SPEC.md](docs/FINAL_A4_DESIGN_SPEC.md) — exact approved printable Result Card and Merit List appearance and content.
+5. [docs/RUNBOOK_AND_ACCEPTANCE_BN.md](docs/RUNBOOK_AND_ACCEPTANCE_BN.md) — Bengali operating instructions, PDF render/verification, common errors, source handoff.
+6. [docs/PROJECT_HISTORY_AND_DECISIONS.md](docs/PROJECT_HISTORY_AND_DECISIONS.md) — why the rules and design evolved, past audit corrections, pull requests and decisions.
+7. [docs/CLASS9_FUTURE_REQUIREMENTS.md](docs/CLASS9_FUTURE_REQUIREMENTS.md) — future-only Class Nine policies, unresolved decisions; DO NOT activate them for Class Six–Eight.
+8. [docs/EDUSITEBD_FUTURE_INTEGRATION.md](docs/EDUSITEBD_FUTURE_INTEGRATION.md) — future site/module implementation proposal, not an existing integration.
+9. [README.md](README.md), [SECURITY.md](SECURITY.md), relevant source and tests.
 
 ## User's goals and non-negotiables
 
