@@ -24,7 +24,7 @@ Keep student IDs, names, marks, exam PDFs, result cards and outputs locally. The
 
 ## Independent audit remediation status
 
-An independent Antigravity forensic audit dated December 17, 2026 found a CRITICAL real Shapla extraction failure in previous main and 13/24 accepted deliberate PDF corruptions. Read [the audit remediation record](docs/ANTIGRAVITY_INDEPENDENT_AUDIT_2026_12_17.md). The repair is being developed separately; do not assume earlier published PDFs or the unmodified original CLI are proof of future reliability.
+Independent Antigravity re-audit of PR #10 **PASSED for genuine Class Eight/Shapla**, including 84 source cards, 84 merit rows, 24/24 mutation rejections, 124/124 rule boundary cases and all final PDF checks. [Read the accepted delta audit and outstanding scope](docs/PR10_INDEPENDENT_DELTA_ACCEPTANCE_2026_12_17.md). These fixes have been merged, but actual Class Six/Seven source PDFs require separate extraction adapters and validation. The post-merge main Actions run experienced a **runner/startup failure before any test steps**; the exact audited PR SHA had green Python 3.11/3.12 CI.
 
 ## Quick start on Windows
 
